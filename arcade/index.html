@@ -303,15 +303,15 @@ footer{margin-top:40px;font-size:12.5px;color:var(--muted);text-align:center}
 {
 /* 게임을 추가할 땐 이 배열에 한 줄만 넣으면 돼요. c1/c2 = 배너 색, soon:true = 준비 중 */
 const GAMES=[
-  {id:'pizza-rush',t:'피자 러시',d:'스쿠터를 타고 식기 전에 피자를 배달해요. 차를 피하고 부스트로 질주!',g:'action',tags:['배달','아케이드','부스트'],best:'pizzaRushBest',unit:'점',th:'pizza',c1:'#7a1d12',c2:'#e63b2e',added:'2026-12-01'},
-  {id:'zombie-rush',t:'좀비 러시',d:'총은 알아서 쏴요. 움직이며 버티고, 레벨업마다 능력을 골라 강해지세요.',g:'shooter',tags:['생존','자동 조준','업그레이드'],best:'zombieRushBest',unit:'웨이브',pre:true,th:'zombie',age:'12+',c1:'#1c1d16',c2:'#5f8a48',added:'2026-12-01'},
+  {id:'pizza-rush',t:'피자 러시',d:'낮과 밤, 비 오는 도시를 스쿠터로 달려 식기 전에 피자를 배달해요. VIP 주문도 놓치지 마세요!',g:'action',tags:['배달','아케이드','부스트'],best:'pizzaRushBest',unit:'점',th:'pizza',c1:'#7a1d12',c2:'#e63b2e',added:'2026-12-01'},
+  {id:'zombie-rush',t:'좀비 러시',d:'총은 알아서 쏴요. 어두운 도시에서 손전등 하나로 버티며 능력을 고르고 보스 3종을 쓰러뜨리세요.',g:'shooter',tags:['생존','보스 3종','업그레이드'],best:'zombieRushBest',unit:'웨이브',pre:true,th:'zombie',age:'12+',c1:'#1c1d16',c2:'#5f8a48',added:'2026-12-01'},
   {id:'star-shooter',t:'별빛 요격대',d:'탄을 스쳐 하이퍼를 모으고 거대 보스 3종을 격추하는 종스크롤 탄막 슈팅.',g:'shooter',tags:['탄막','보스 3종','하이퍼'],best:'starShooterBest',unit:'점',th:'star',c1:'#090b2e',c2:'#5b7cff',added:'2026-12-09'},
-  {id:'cat-runner',t:'냥냥 러너',d:'점프, 이단 점프, 슬라이드, 대시! 장애물을 넘으며 생선을 모아요.',g:'runner',tags:['횡스크롤','이단 점프','대시'],best:'catRunnerBest',unit:'점',th:'cat',c1:'#b8500a',c2:'#ffb347',added:'2026-12-09'},
-  {id:'gem-chain',t:'보석 연쇄',d:'보석을 바꿔 3개 이상 맞추고, 특수 보석으로 연쇄 폭발을 일으켜요.',g:'puzzle',tags:['매치 3','연쇄','타임어택'],best:'gemChainBest',unit:'점',th:'gem',c1:'#24124f',c2:'#8b5cf6',added:'2026-12-09'},
-  {id:'ant-trader',t:'개미 트레이더',d:'가상 회사·가상 돈 100만 원으로 2분 모의투자! 뉴스를 읽고 사고팔아 자산을 불려요.',g:'strategy',tags:['모의투자','차트','예측 미션'],best:'antTraderBest',unit:'원',th:'stock',c1:'#06281a',c2:'#16a34a',added:'2026-12-10'},
-  {id:'beat-tap',t:'박자 탭탭',d:'D F J K 네 개의 키로 떨어지는 노트를 박자에 맞춰 쳐요. 곡 3개, 긴 노트, 풀 콤보 도전!',g:'rhythm',tags:['리듬','DFJK','롱노트'],best:'beatTapBest',unit:'점',th:'beat',c1:'#1a0b2e',c2:'#ec4899',added:'2026-12-10'},
-  {id:'typing-defense',t:'타자 방어대',d:'떨어지는 단어 운석을 타자로 쳐서 도시를 지켜요. 한글·영어 모드, 분당 타수 측정!',g:'typing',tags:['타자 연습','한글','영어'],best:'typingBest',unit:'점',th:'type',c1:'#050817',c2:'#0ea5e9',added:'2026-12-10'},
-  {id:'brick-break',t:'통통 벽돌깨기',d:'공을 튕겨 벽돌을 깨요. 멀티볼, 레이저, 불꽃공 등 아이템 7종과 끝없는 스테이지.',g:'action',tags:['벽돌깨기','아이템','스테이지'],best:'brickBest',unit:'점',th:'brick',c1:'#3b0a1e',c2:'#f43f5e',added:'2026-12-10'}
+  {id:'cat-runner',t:'냥냥 러너',d:'점프, 이단 점프, 슬라이드, 대시! 계속 바뀌는 네 가지 풍경을 달리며 황금 생선을 모아요.',g:'runner',tags:['횡스크롤','이단 점프','대시'],best:'catRunnerBest',unit:'점',th:'cat',c1:'#b8500a',c2:'#ffb347',added:'2026-12-09'},
+  {id:'gem-chain',t:'보석 연쇄',d:'보석을 바꿔 3개 이상 맞추고, 특수 보석끼리 합쳐 화면을 뒤덮는 연쇄 폭발을 일으켜요.',g:'puzzle',tags:['매치 3','연쇄','타임어택'],best:'gemChainBest',unit:'점',th:'gem',c1:'#24124f',c2:'#8b5cf6',added:'2026-12-09'},
+  {id:'ant-trader',t:'개미 트레이더',d:'가상 회사·가상 돈 100만 원으로 2분 모의투자! 속보와 소문을 가려내며 새내기 개미에서 전설의 개미까지 승진해요.',g:'strategy',tags:['모의투자','속보·소문','예측 미션'],best:'antTraderBest',unit:'원',th:'stock',c1:'#06281a',c2:'#16a34a',added:'2026-12-10'},
+  {id:'beat-tap',t:'박자 탭탭',d:'D F J K 네 개의 키로 떨어지는 노트를 박자에 맞춰 쳐요. 곡 5개, 긴 노트, 50콤보 피버!',g:'rhythm',tags:['리듬','DFJK','롱노트'],best:'beatTapBest',unit:'점',th:'beat',c1:'#1a0b2e',c2:'#ec4899',added:'2026-12-10'},
+  {id:'typing-defense',t:'타자 방어대',d:'떨어지는 단어 운석을 타자로 쳐서 도시를 지켜요. 거대 운석, 연속 성공 방어막, 한글·영어 모드!',g:'typing',tags:['타자 연습','한글','영어'],best:'typingBest',unit:'점',th:'type',c1:'#050817',c2:'#0ea5e9',added:'2026-12-10'},
+  {id:'brick-break',t:'통통 벽돌깨기',d:'공을 튕겨 벽돌을 깨요. 지도 12종, 멀티볼·레이저 같은 아이템, 5스테이지마다 슬라임 킹 보스!',g:'action',tags:['벽돌깨기','아이템','보스전'],best:'brickBest',unit:'점',th:'brick',c1:'#3b0a1e',c2:'#f43f5e',added:'2026-12-10'}
 ];
 const GENRES=[['all','전체','🎮'],['action','액션','⚡'],['shooter','슈팅','🎯'],['runner','러너','🏃'],['puzzle','퍼즐','🧩'],['strategy','전략','📈'],['rhythm','리듬','🎵'],['typing','타자','⌨️']];
 const GC={action:'#ff4f6d',shooter:'#5b7cff',runner:'#ff8a1f',puzzle:'#8b5cf6',strategy:'#16a34a',rhythm:'#ec4899',typing:'#0ea5e9'};

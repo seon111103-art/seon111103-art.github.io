@@ -233,7 +233,7 @@ function drawBg(now){
    소리 (효과음 + 배경음악 모두 직접 합성)
    ========================================================= */
 let AC=null,MASTER=null,MUS=null,NB=null,muted=false;
-try{muted=localStorage.getItem('starShooterMute')==='1'}catch(e){}
+try{muted=localStorage.getItem('arcadeMute')==='1'}catch(e){}
 function audioInit(){
   if(AC){try{AC.resume&&AC.resume()}catch(e){}return}
   try{
@@ -288,7 +288,7 @@ function sched(){
 }
 function music(mode){if(!AC)return;MZ.mode=mode;if(MZ.on)return;MZ.on=true;MZ.step=0;MZ.next=AC.currentTime+.05;clearInterval(MZ.iv);MZ.iv=setInterval(sched,30)}
 function musicStop(){MZ.on=false;clearInterval(MZ.iv)}
-function toggleMute(){muted=!muted;try{localStorage.setItem('starShooterMute',muted?'1':'0')}catch(e){}if(MASTER)MASTER.gain.value=muted?0:.9;const b=$('#mu');b.textContent=muted?'🔇':'🔊';b.setAttribute('aria-label',muted?'소리 켜기':'소리 끄기');toast(muted?'소리 꺼짐 (M)':'소리 켜짐 (M)')}
+function toggleMute(){muted=!muted;try{localStorage.setItem('arcadeMute',muted?'1':'0')}catch(e){}if(MASTER)MASTER.gain.value=muted?0:.9;const b=$('#mu');b.textContent=muted?'🔇':'🔊';b.setAttribute('aria-label',muted?'소리 켜기':'소리 끄기');toast(muted?'소리 꺼짐 (M)':'소리 켜짐 (M)')}
 $('#mu').textContent=muted?'🔇':'🔊';
 
 /* =========================================================
