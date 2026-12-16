@@ -15,7 +15,8 @@ const GAMES={
   'ant-trader':{t:'개미 트레이더',unit:'원'},
   'beat-tap':{t:'박자 탭탭',unit:'점'},
   'typing-defense':{t:'타자 방어대',unit:'점'},
-  'brick-break':{t:'통통 벽돌깨기',unit:'점'}
+  'brick-break':{t:'통통 벽돌깨기',unit:'점'},
+  'spot-diff':{t:'틀린그림찾기',unit:'점'}
 };
 const fmt=(id,v)=>{const g=GAMES[id]||{unit:'점'};v=Number(v)||0;return g.pre?`${g.unit} ${v.toLocaleString()}`:`${v.toLocaleString()}${g.unit}`};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -55,7 +56,9 @@ const BADGES=[
   {id:'type50',ico:'⌨️',name:'타자 방어왕',desc:'타자 방어대 한 판에 단어 50개',test:r=>r.game==='typing-defense'&&r.words>=50},
   {id:'cpm200',ico:'⚡',name:'번개 손가락',desc:'타자 방어대 분당 200타 (단어 20개 이상)',test:r=>r.game==='typing-defense'&&r.cpm>=200&&r.words>=20},
   {id:'brick5',ico:'🧱',name:'벽돌 파괴자',desc:'통통 벽돌깨기 스테이지 5 도달',test:r=>r.game==='brick-break'&&r.stage>=5},
-  {id:'brick15',ico:'💥',name:'연쇄 폭발',desc:'통통 벽돌깨기 15콤보',test:r=>r.game==='brick-break'&&r.maxc>=15}
+  {id:'brick15',ico:'💥',name:'연쇄 폭발',desc:'통통 벽돌깨기 15콤보',test:r=>r.game==='brick-break'&&r.maxc>=15},
+  {id:'spot5',ico:'🔍',name:'매의 눈',desc:'틀린그림찾기 스테이지 5 도달',test:r=>r.game==='spot-diff'&&r.stage>=5},
+  {id:'spotperfect',ico:'🕵️',name:'완벽한 탐정',desc:'틀린그림찾기 한 판에 실수 없이 3번 통과',test:r=>r.game==='spot-diff'&&r.perfect>=3}
 ];
 let fresh=[];
 function record(game,r){
