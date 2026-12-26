@@ -1,261 +1,50 @@
-﻿<!DOCTYPE html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-app="realestate">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>부동산 계산기 모음 | 대출·전월세·수익률·취득세</title>
   <meta name="google-adsense-account" content="ca-pub-5695400087151759">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5695400087151759" crossorigin="anonymous"></script>
   <meta name="description" content="대출 원리금 상환, 전월세 전환율, 월세 수익률, 취득세 계산기를 한 곳에서 무료로 이용하세요." />
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    /* ── 라이트 ── */
-    :root {
-      --bg-page:   #f5f5f7;
-      --bg-card:   #ffffff;
-      --bg-input:  #f5f5f7;
-      --border:    #d2d2d7;
-      --border-focus:#0066cc;
-      --accent:    #0066cc;
-      --red:       #ff3b30;
-      --text-main: #1d1d1f;
-      --text-sub:  #6e6e73;
-      --text-faint:#aeaeb2;
-      --nav-bg:    #ffffff;
-      --shadow:    0 1px 3px rgba(0,0,0,0.08);
-    }
-
-    /* ── 다크 ── */
-    body.dark {
-      --bg-page:   #000000;
-      --bg-card:   #1c1c1e;
-      --bg-input:  #2c2c2e;
-      --border:    #38383a;
-      --border-focus:#0a84ff;
-      --accent:    #0a84ff;
-      --red:       #ff453a;
-      --text-main: #f5f5f7;
-      --text-sub:  #98989d;
-      --text-faint:#48484a;
-      --nav-bg:    #1c1c1e;
-      --shadow:    0 1px 6px rgba(0,0,0,0.4);
-    }
-
-    body {
-      font-family: -apple-system, 'Pretendard', 'Noto Sans KR', sans-serif;
-      background: var(--bg-page);
-      color: var(--text-main);
-      line-height: 1.5;
-      transition: background 0.25s, color 0.25s;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ── 헤더 ── */
-    header {
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border);
-      padding: 56px 24px 22px;
-      position: relative;
-      text-align: center;
-    }
-    header h1 { font-size: 1.7rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.5px; margin-bottom: 4px; }
-    header p  { font-size: 0.9rem; color: var(--text-sub); }
-
-
-    .page-mascot { width:90px; height:90px; object-fit:contain; margin-bottom:6px; filter:drop-shadow(0 3px 8px rgba(0,0,0,0.15)); animation:mascot-bounce 2.5s ease-in-out infinite; display:block; margin-left:auto; margin-right:auto; }
-    @keyframes mascot-bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-    .theme-toggle {
-      position: fixed; top: 20px; right: 20px; z-index: 10000;
-      background: var(--bg-input); border: 1px solid var(--border);
-      border-radius: 20px; padding: 6px 14px;
-      cursor: pointer; color: var(--text-sub);
-      font-size: 0.82rem; font-weight: 600;
-      display: flex; align-items: center; gap: 5px;
-      transition: all 0.2s;
-    }
-    .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
-
-    /* ── 네비 ── */
-    nav {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
-      background: var(--nav-bg); padding: 12px 20px;
-      border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 100;
-      transition: background 0.25s;
-    }
-    nav a {
-      text-decoration: none; color: var(--text-sub);
-      font-size: 0.85rem; font-weight: 600;
-      padding: 5px 14px; border-radius: 20px;
-      border: 1px solid var(--border);
-      transition: all 0.2s;
-    }
-    nav a:hover { border-color: var(--accent); color: var(--accent); background: var(--bg-input); }
-
-    main { max-width: 860px; margin: 0 auto; padding: 32px 16px; }
-
-    /* ── 카드 ── */
-    .calc-section {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px 28px;
-      margin-bottom: 20px;
-      box-shadow: var(--shadow);
-      transition: background 0.25s, border-color 0.25s;
-    }
-    .calc-section h2 {
-      font-size: 1.05rem; font-weight: 700;
-      color: var(--text-main); letter-spacing: -0.3px;
-      margin-bottom: 4px;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .calc-section .subtitle {
-      font-size: 0.82rem; color: var(--text-sub);
-      margin-bottom: 20px; padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
-
-    .form-group label {
-      display: block; font-size: 0.75rem; font-weight: 700;
-      color: var(--text-sub); margin-bottom: 5px;
-      text-transform: uppercase; letter-spacing: 0.4px;
-    }
-    .form-group input, .form-group select {
-      width: 100%; padding: 10px 12px;
-      border: 1px solid var(--border); border-radius: 10px;
-      font-size: 0.92rem; color: var(--text-main);
-      background: var(--bg-input); outline: none;
-      transition: border-color 0.2s, background 0.25s, color 0.25s;
-    }
-    .form-group input:focus, .form-group select:focus { border-color: var(--border-focus); }
-
-    .calc-btn {
-      width: 100%; padding: 13px;
-      background: var(--accent); color: #fff;
-      border: none; border-radius: 10px;
-      font-size: 0.92rem; font-weight: 700;
-      cursor: pointer; margin-bottom: 16px;
-      transition: opacity 0.2s;
-    }
-    .calc-btn:hover { opacity: 0.85; }
-
-    .result-box {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 10px; padding: 18px 20px; display: none;
-      transition: background 0.25s;
-    }
-    .result-box.show { display: block; }
-    .result-box h3 { font-size: 0.75rem; font-weight: 700; color: var(--text-faint); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .result-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 9px 0; border-bottom: 1px solid var(--border);
-    }
-    .result-item:last-child { border-bottom: none; }
-    .result-item .label { font-size: 0.85rem; color: var(--text-sub); }
-    .result-item .value { font-size: 0.95rem; font-weight: 700; color: var(--text-main); }
-    .result-item.highlight .value { font-size: 1.15rem; color: var(--accent); }
-
-    /* ── 쿠팡 / 사이트 섹션 ── */
-    .coupang-section {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px; padding: 28px;
-      margin-bottom: 20px; text-align: center;
-      box-shadow: var(--shadow);
-      transition: background 0.25s;
-    }
-    .coupang-section h2 { font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
-    .coupang-section p { font-size: 0.82rem; color: var(--text-sub); margin-bottom: 20px; }
-    .coupang-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-    .coupang-card {
-      border: 1px solid var(--border); border-radius: 12px; padding: 18px 12px;
-      text-decoration: none; color: var(--text-main);
-      transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 6px;
-      background: var(--bg-input);
-    }
-    .coupang-card:hover { border-color: var(--red); transform: translateY(-2px); }
-    .coupang-card .icon { font-size: 1.8rem; }
-    .coupang-card .icon-img { width: 80px; height: 80px; object-fit: contain; }
-    .coupang-card .name { font-size: 0.85rem; font-weight: 700; text-align: center; }
-    .coupang-card .desc { font-size: 0.75rem; color: var(--text-sub); text-align: center; }
-    .coupang-badge { background: var(--red); color: #fff; font-size: 0.68rem; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
-    .coupang-notice { font-size: 0.73rem; color: var(--text-faint); margin-top: 14px; margin-bottom: 24px; }
-
-    .site-divider {
-      font-size: 0.82rem; font-weight: 700; color: var(--text-sub);
-      margin: 4px 0 12px; padding-top: 20px;
-      border-top: 1px solid var(--border);
-      text-transform: uppercase; letter-spacing: 0.5px;
-    }
-    .site-card:hover { border-color: var(--accent) !important; }
-
-    footer {
-      text-align: center; padding: 28px 20px;
-      font-size: 0.78rem; color: var(--text-faint);
-      border-top: 1px solid var(--border);
-    }
-
-    .badge {
-      display: inline-block; background: var(--bg-input);
-      color: var(--text-sub); border: 1px solid var(--border);
-      font-size: 0.7rem; padding: 2px 8px;
-      border-radius: 6px; font-weight: 600;
-    }
-
-    .guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
-    .guide-item { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-    .guide-item h3 { font-size: 0.88rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
-    .guide-item p { font-size: 0.82rem; color: var(--text-sub); line-height: 1.6; }
-    .tip-box { background: var(--bg-input); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; padding: 16px 18px; }
-    .tip-box strong { font-size: 0.88rem; color: var(--text-main); display: block; margin-bottom: 8px; }
-    .tip-box ul { padding-left: 16px; }
-    .tip-box li { font-size: 0.82rem; color: var(--text-sub); line-height: 1.7; }
-
-    @media (max-width: 600px) {
-      .guide-grid { grid-template-columns: 1fr; }
-      .form-grid { grid-template-columns: 1fr; }
-      .calc-section { padding: 20px 16px; }
-      header h1 { font-size: 1.3rem; }
-  
-    .page-mascot { width:90px; height:90px; object-fit:contain; margin-bottom:6px; filter:drop-shadow(0 3px 8px rgba(0,0,0,0.15)); animation:mascot-bounce 2.5s ease-in-out infinite; display:block; margin-left:auto; margin-right:auto; }
-    @keyframes mascot-bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-    .theme-toggle { top: 14px; right: 12px; padding: 5px 10px; font-size: 0.76rem; }
-    }
-  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="/gguldanji.css?v=1" />
+  <script src="/gguldanji.js?v=1"></script>
 </head>
 <body>
 
-<header>
-  <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn">
-    <span class="icon">🌙</span><span id="theme-label">다크</span>
-  </button>
-  <img class="page-mascot" src="character.png" alt="부동산 캐릭터" />
-  <h1>🏠 부동산 계산기 모음</h1>
-  <p>대출 상환 · 전월세 전환 · 월세 수익률 · 취득세를 한 번에 계산하세요</p>
+<header class="g-hdr">
+  <div class="hdr-inner">
+    <div class="hdr-row">
+      <a class="icon-btn" href="/" aria-label="꿀단지 홈으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></a><a class="hdr-brand" href="/">꿀단지</a>
+      <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="다크 모드 전환"></button>
+    </div>
+    <div class="hdr-main">
+      <div class="hdr-text"><h1>부동산 계산기</h1><p>대출·전월세·수익률·취득세를 한 번에</p></div>
+      <img class="page-mascot" src="char.webp" alt="" />
+    </div>
+  </div>
+  <svg class="header-wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,28 C360,48 1080,8 1440,28 L1440,48 L0,48 Z"/></svg>
 </header>
 
-<nav>
-  <a href="#loan">대출 상환</a>
-  <a href="#convert">전월세 전환</a>
-  <a href="#yield">월세 수익률</a>
-  <a href="#tax">취득세</a>
-</nav>
+<div class="seg-bar" id="seg-bar">
+  <button class="seg-btn active" data-id="loan">대출 상환</button>
+  <button class="seg-btn" data-id="convert">전월세 전환</button>
+  <button class="seg-btn" data-id="yield">월세 수익률</button>
+  <button class="seg-btn" data-id="tax">취득세</button>
+</div>
 
 <main>
 
   <!-- ① 대출 원리금 상환 계산기 -->
-  <section class="calc-section" id="loan">
-    <h2>🏦 대출 원리금 상환 계산기 <span class="badge">원리금균등</span></h2>
+  <section class="calc-section tabbed on" id="loan">
+    <h2>대출 원리금 상환 계산기 <span class="badge">원리금균등</span></h2>
     <p class="subtitle">매월 납부할 원리금, 총 이자, 총 상환금액을 계산합니다</p>
     <div class="form-grid">
       <div class="form-group">
         <label>대출 금액 (원)</label>
         <input type="text" id="loan-amount" placeholder="예: 300,000,000" oninput="fmtInput(this)" inputmode="numeric" />
+        <div class="won-hint"></div>
       </div>
       <div class="form-group">
         <label>연 이자율 (%)</label>
@@ -296,8 +85,8 @@
   </section>
 
   <!-- ② 전월세 전환율 계산기 -->
-  <section class="calc-section" id="convert">
-    <h2>🔄 전월세 전환 계산기</h2>
+  <section class="calc-section tabbed" id="convert">
+    <h2>전월세 전환 계산기</h2>
     <p class="subtitle">전세 → 월세 또는 월세 → 전세로 전환 시 금액을 계산합니다</p>
     <div class="form-grid">
       <div class="form-group" style="grid-column: 1/-1;">
@@ -310,14 +99,17 @@
       <div class="form-group" id="jeonse-group">
         <label>전세 보증금 (원)</label>
         <input type="text" id="jeonse-deposit" placeholder="예: 200,000,000" oninput="fmtInput(this)" inputmode="numeric" />
+        <div class="won-hint"></div>
       </div>
       <div class="form-group" id="monthly-deposit-group" style="display:none;">
         <label>월세 보증금 (원)</label>
         <input type="text" id="monthly-deposit-input" placeholder="예: 20,000,000" oninput="fmtInput(this)" inputmode="numeric" />
+        <div class="won-hint"></div>
       </div>
       <div class="form-group" id="monthly-rent-group" style="display:none;">
         <label>월세 (원)</label>
         <input type="text" id="monthly-rent-input" placeholder="예: 700,000" oninput="fmtInput(this)" inputmode="numeric" />
+        <div class="won-hint"></div>
       </div>
       <div class="form-group">
         <label>전환율 (%)</label>
@@ -326,6 +118,7 @@
       <div class="form-group" id="new-deposit-group">
         <label>새 보증금 (원)</label>
         <input type="text" id="new-deposit" placeholder="예: 20,000,000" oninput="fmtInput(this)" inputmode="numeric" />
+        <div class="won-hint"></div>
       </div>
     </div>
     <button class="calc-btn" onclick="calcConvert()">계산하기</button>
@@ -343,25 +136,29 @@
   </section>
 
   <!-- ③ 월세 수익률 계산기 -->
-  <section class="calc-section" id="yield">
-    <h2>📈 월세 수익률 계산기</h2>
+  <section class="calc-section tabbed" id="yield">
+    <h2>월세 수익률 계산기</h2>
     <p class="subtitle">투자 대비 월세 수익률(연간)을 계산합니다</p>
     <div class="form-grid">
       <div class="form-group">
         <label>매입 가격 (원)</label>
         <input type="text" id="yield-price" placeholder="예: 500,000,000" oninput="fmtInput(this)" inputmode="numeric" />
+        <div class="won-hint"></div>
       </div>
       <div class="form-group">
         <label>보증금 (원)</label>
         <input type="text" id="yield-deposit" placeholder="예: 30,000,000" oninput="fmtInput(this)" inputmode="numeric" />
+        <div class="won-hint"></div>
       </div>
       <div class="form-group">
         <label>월세 (원)</label>
         <input type="text" id="yield-rent" placeholder="예: 800,000" oninput="fmtInput(this)" inputmode="numeric" />
+        <div class="won-hint"></div>
       </div>
       <div class="form-group">
         <label>연간 관리비용 (원)</label>
         <input type="text" id="yield-cost" placeholder="예: 1,000,000 (세금+수선비)" oninput="fmtInput(this)" inputmode="numeric" />
+        <div class="won-hint"></div>
       </div>
     </div>
     <button class="calc-btn" onclick="calcYield()">계산하기</button>
@@ -387,13 +184,14 @@
   </section>
 
   <!-- ④ 취득세 계산기 -->
-  <section class="calc-section" id="tax">
-    <h2>🧾 취득세 계산기</h2>
+  <section class="calc-section tabbed" id="tax">
+    <h2>취득세 계산기</h2>
     <p class="subtitle">주택 매수 시 납부해야 할 취득세를 계산합니다 (2024년 기준)</p>
     <div class="form-grid">
       <div class="form-group">
         <label>매입 가격 (원)</label>
         <input type="text" id="tax-price" placeholder="예: 600,000,000" oninput="fmtInput(this)" inputmode="numeric" />
+        <div class="won-hint"></div>
       </div>
       <div class="form-group">
         <label>주택 유형</label>
@@ -409,6 +207,13 @@
           <option value="1">1주택 (무주택자 → 1주택)</option>
           <option value="2">2주택</option>
           <option value="3">3주택 이상</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>전용면적</label>
+        <select id="tax-area">
+          <option value="small">85㎡ 이하</option>
+          <option value="large">85㎡ 초과</option>
         </select>
       </div>
       <div class="form-group">
@@ -480,7 +285,7 @@
     </p>
 
     <div class="site-divider">🌐 유용한 부동산 사이트</div>
-    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;">시세 확인부터 실거래가 조회까지 한 번에</p>
+    <p>시세 확인부터 실거래가 조회까지 한 번에</p>
     <div class="coupang-grid">
       <a class="coupang-card site-card" href="https://land.naver.com" target="_blank" rel="noopener">
         <span class="icon">🟢</span>
@@ -559,60 +364,56 @@
     </div>
   </section>
 
-  <section style="max-width:900px;margin:0 auto 32px;padding:0 16px;">
-    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:28px 32px;box-shadow:var(--shadow);">
-      <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:16px;color:var(--text-main);">🏠 부동산 계산기 이용 가이드</h2>
-      <p style="font-size:.9rem;line-height:1.8;color:var(--text-sub);margin-bottom:14px;">부동산 거래 시 발생하는 취득세, 양도소득세, 대출 이자 등 복잡한 계산을 간편하게 해결할 수 있는 부동산 계산기입니다. 주택 구매 전 예상 비용을 미리 파악하여 합리적인 의사결정에 도움이 됩니다.</p>
-      <h3 style="font-size:.95rem;font-weight:700;margin-bottom:10px;color:var(--text-main);">📋 부동산 거래 주요 세금</h3>
-      <ul style="font-size:.88rem;line-height:2;color:var(--text-sub);padding-left:20px;">
+  
+</main>
+
+
+
+<div class="folds">
+<h2 class="section-title">알아두면 좋은 정보</h2>
+<details class="fold"><summary>🏠 부동산 계산기 이용 가이드</summary><div class="fold-body"><p>부동산 거래 시 발생하는 취득세, 양도소득세, 대출 이자 등 복잡한 계산을 간편하게 해결할 수 있는 부동산 계산기입니다. 주택 구매 전 예상 비용을 미리 파악하여 합리적인 의사결정에 도움이 됩니다.</p>
+      <h3>📋 부동산 거래 주요 세금</h3>
+      <ul>
         <li><strong>취득세</strong>: 부동산 취득 시 납부하는 세금 (주택가액의 1~3%)</li>
         <li><strong>양도소득세</strong>: 부동산 매도 시 차익에 부과되는 세금</li>
         <li><strong>재산세</strong>: 매년 부동산 보유에 대해 부과되는 세금</li>
         <li><strong>종합부동산세</strong>: 고가 주택 보유자에게 부과되는 추가 세금</li>
       </ul>
-      <h3 style="font-size:.95rem;font-weight:700;margin:16px 0 10px;color:var(--text-main);">💰 대출 이자 계산 팁</h3>
-      <p style="font-size:.88rem;line-height:1.8;color:var(--text-sub);">주택담보대출 금리는 고정금리와 변동금리 중 선택이 가능합니다. 금리 인상기에는 고정금리가 유리하고, 금리 하락기에는 변동금리가 유리할 수 있습니다. 대출 전 반드시 여러 금융기관의 금리를 비교하세요. 본 계산기는 참고용이며 정확한 세금은 세무사나 금융기관에 문의하시기 바랍니다.</p>
-    </div>
-  </section>
-</main>
-
-<section style="max-width:860px;margin:0 auto 40px;padding:0 20px;">
-  <div style="background:#fff;border:1px solid #e0e0e0;border-radius:18px;padding:28px 28px;">
-    <h2 style="font-size:1.05rem;font-weight:700;margin-bottom:16px;color:#222;">🏠 부동산 구매 시 꼭 알아야 할 비용 정리</h2>
-    <p style="font-size:.88rem;line-height:1.85;color:#555;margin-bottom:14px;">내 집 마련을 계획할 때 집값만 보고 예산을 짜면 큰 낭패를 볼 수 있습니다. 취득세·중개수수료·법무사 비용·이사비 등 다양한 부대비용이 발생하기 때문입니다. 일반적으로 집값의 5~10%를 부대비용으로 추가 준비하는 것이 좋습니다.</p>
-    <h3 style="font-size:.95rem;font-weight:700;margin:18px 0 10px;color:#222;">📋 취득세 세율 한눈에 보기</h3>
-    <ul style="font-size:.88rem;line-height:2;color:#555;padding-left:20px;margin-bottom:14px;">
+      <h3>💰 대출 이자 계산 팁</h3>
+      <p>주택담보대출 금리는 고정금리와 변동금리 중 선택이 가능합니다. 금리 인상기에는 고정금리가 유리하고, 금리 하락기에는 변동금리가 유리할 수 있습니다. 대출 전 반드시 여러 금융기관의 금리를 비교하세요. 본 계산기는 참고용이며 정확한 세금은 세무사나 금융기관에 문의하시기 바랍니다.</p></div></details>
+<details class="fold"><summary>🏠 부동산 구매 시 꼭 알아야 할 비용 정리</summary><div class="fold-body"><p>내 집 마련을 계획할 때 집값만 보고 예산을 짜면 큰 낭패를 볼 수 있습니다. 취득세·중개수수료·법무사 비용·이사비 등 다양한 부대비용이 발생하기 때문입니다. 일반적으로 집값의 5~10%를 부대비용으로 추가 준비하는 것이 좋습니다.</p>
+    <h3>📋 취득세 세율 한눈에 보기</h3>
+    <ul>
       <li><strong>6억 이하 1주택</strong>: 취득세 1% (생애 최초 구매 시 감면 혜택 가능)</li>
       <li><strong>6억~9억 1주택</strong>: 취득세 1~3% (금액에 비례)</li>
       <li><strong>9억 초과 1주택</strong>: 취득세 3%</li>
       <li><strong>2주택 (조정대상지역)</strong>: 취득세 8%</li>
       <li><strong>3주택 이상 (조정대상지역)</strong>: 취득세 12%</li>
     </ul>
-    <h3 style="font-size:.95rem;font-weight:700;margin:18px 0 10px;color:#222;">🏡 중개수수료 상한 요율</h3>
-    <ul style="font-size:.88rem;line-height:2;color:#555;padding-left:20px;margin-bottom:14px;">
+    <h3>🏡 중개수수료 상한 요율</h3>
+    <ul>
       <li><strong>5천만 원 미만</strong>: 0.6% (한도 25만 원)</li>
       <li><strong>5천만~2억 원</strong>: 0.5% (한도 80만 원)</li>
       <li><strong>2억~9억 원</strong>: 0.4% (한도 없음)</li>
       <li><strong>9억 원 이상</strong>: 0.5~0.9% (협의)</li>
     </ul>
-    <h3 style="font-size:.95rem;font-weight:700;margin:18px 0 10px;color:#222;">❓ 자주 묻는 질문</h3>
-    <div style="display:flex;flex-direction:column;gap:10px;">
-      <div style="background:#f7f7f7;border-radius:10px;padding:12px 14px;">
-        <p style="font-size:.88rem;font-weight:700;color:#222;margin-bottom:4px;">Q. 생애 최초 주택 구매 시 취득세 감면은 얼마나 되나요?</p>
-        <p style="font-size:.85rem;color:#555;line-height:1.7;">A. 생애 처음 주택을 구매하는 경우 12억 원 이하 주택에 대해 취득세를 최대 200만 원까지 감면받을 수 있습니다. 취득일로부터 3개월 이내 관할 시·군·구청에 신청하면 됩니다.</p>
+    <h3>❓ 자주 묻는 질문</h3>
+    <div>
+      <div>
+        <p>Q. 생애 최초 주택 구매 시 취득세 감면은 얼마나 되나요?</p>
+        <p>A. 생애 처음 주택을 구매하는 경우 12억 원 이하 주택에 대해 취득세를 최대 200만 원까지 감면받을 수 있습니다. 취득일로부터 3개월 이내 관할 시·군·구청에 신청하면 됩니다.</p>
       </div>
-      <div style="background:#f7f7f7;border-radius:10px;padding:12px 14px;">
-        <p style="font-size:.88rem;font-weight:700;color:#222;margin-bottom:4px;">Q. 전세와 월세 중 어느 것이 유리한가요?</p>
-        <p style="font-size:.85rem;color:#555;line-height:1.7;">A. 전세는 목돈이 필요하지만 월 지출이 없고, 월세는 목돈 부담은 적지만 매월 비용이 발생합니다. 전세 대출 이자와 월세를 비교해 본인 상황에 맞게 선택하세요. 위 계산기로 전월세 전환율을 계산해보실 수 있습니다.</p>
+      <div>
+        <p>Q. 전세와 월세 중 어느 것이 유리한가요?</p>
+        <p>A. 전세는 목돈이 필요하지만 월 지출이 없고, 월세는 목돈 부담은 적지만 매월 비용이 발생합니다. 전세 대출 이자와 월세를 비교해 본인 상황에 맞게 선택하세요. 위 계산기로 전월세 전환율을 계산해보실 수 있습니다.</p>
       </div>
-      <div style="background:#f7f7f7;border-radius:10px;padding:12px 14px;">
-        <p style="font-size:.88rem;font-weight:700;color:#222;margin-bottom:4px;">Q. 부동산 계약 전 꼭 확인해야 할 것은?</p>
-        <p style="font-size:.85rem;color:#555;line-height:1.7;">A. 등기부등본에서 근저당권·가압류·가처분 여부를 반드시 확인하세요. 인터넷 등기소(iros.go.kr)에서 700원에 열람 가능합니다. 계약 직전 재확인하는 것이 중요합니다.</p>
+      <div>
+        <p>Q. 부동산 계약 전 꼭 확인해야 할 것은?</p>
+        <p>A. 등기부등본에서 근저당권·가압류·가처분 여부를 반드시 확인하세요. 인터넷 등기소(iros.go.kr)에서 700원에 열람 가능합니다. 계약 직전 재확인하는 것이 중요합니다.</p>
       </div>
     </div>
-    <p style="font-size:.82rem;color:#888;margin-top:16px;">더 자세한 부동산 정보는 <a href="/guide/realestate-guide.html" style="color:#0066cc;">부동산 구매 완전 가이드</a>를 참고하세요.</p>
-  </div>
-</section>
+    <p>더 자세한 부동산 정보는 <a href="/guide/realestate-guide.html">부동산 구매 완전 가이드</a>를 참고하세요.</p></div></details>
+</div>
 
 <footer>
   <p>본 계산기는 참고용이며, 실제 금액과 다를 수 있습니다. 정확한 내용은 금융기관 또는 세무사에 문의하세요.</p>
@@ -620,39 +421,35 @@
 </footer>
 
 <script>
-/* ──────────────────────────────────────
-   다크 / 라이트 토글
-────────────────────────────────────── */
-function toggleTheme() {
-  const isDark = document.body.classList.toggle('dark');
-  localStorage.setItem('theme', isDark ? 'dark' : 'light');
-  updateToggleBtn(isDark);
-}
-
-function updateToggleBtn(isDark) {
-  document.getElementById('theme-btn').innerHTML = isDark
-    ? '<span class="icon">☀️</span><span id="theme-label">라이트</span>'
-    : '<span class="icon">🌙</span><span id="theme-label">다크</span>';
-}
-
-// 저장된 모드 불러오기
-(function() {
-  const saved = localStorage.getItem('theme');
-  if (saved === 'dark') {
-    document.body.classList.add('dark');
-    document.addEventListener('DOMContentLoaded', () => updateToggleBtn(true));
-  }
-})();
 
 /* ──────────────────────────────────────
    입력칸 콤마 포맷
 ────────────────────────────────────── */
+/* 300000000 → 3억원 */
+function koreanWon(n) {
+  const eok = Math.floor(n / 1e8), man = Math.floor(n % 1e8 / 1e4), won = n % 1e4;
+  return [eok && eok.toLocaleString('ko-KR') + '억', man && man.toLocaleString('ko-KR') + '만', won && won.toLocaleString('ko-KR')].filter(Boolean).join(' ') + (n ? '원' : '0원');
+}
+/* 계산기 탭 */
+function showCalc(id) {
+  if (!document.querySelector(`.tabbed#${CSS.escape(id)}`)) return;
+  document.querySelectorAll('.tabbed').forEach(el => el.classList.toggle('on', el.id === id));
+  document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+}
+document.getElementById('seg-bar').addEventListener('click', e => {
+  const b = e.target.closest('.seg-btn');
+  if (b) { showCalc(b.dataset.id); history.replaceState(null, '', '#' + b.dataset.id); }
+});
+if (location.hash.length > 1) showCalc(location.hash.slice(1));
+
 function fmtInput(el) {
   const pos = el.selectionStart;
   const prevLen = el.value.length;
   const raw = el.value.replace(/[^0-9]/g, '');
   el.value = raw ? parseInt(raw, 10).toLocaleString('ko-KR') : '';
   // 커서 위치 보정
+  const hint = el.nextElementSibling;
+  if (hint?.classList.contains('won-hint')) hint.textContent = raw ? koreanWon(parseInt(raw, 10)) : '';
   const diff = el.value.length - prevLen;
   el.setSelectionRange(pos + diff, pos + diff);
 }
@@ -678,7 +475,7 @@ function calcLoan() {
   const n = parseFloat(document.getElementById('loan-years').value) * 12;
   const type = document.getElementById('loan-type').value;
 
-  if (!P || !r || !n) { alert('모든 항목을 입력해 주세요.'); return; }
+  if (!P || !r || !n) { toast('모든 항목을 입력해 주세요.'); return; }
 
   let monthly, totalPayment;
 
@@ -721,7 +518,7 @@ function calcConvert() {
   if (dir === 'to-monthly') {
     const jeonse = parseVal('jeonse-deposit');
     const newDep = parseVal('new-deposit') || 0;
-    if (!jeonse || !rate) { alert('값을 입력해 주세요.'); return; }
+    if (!jeonse || !rate) { toast('값을 입력해 주세요.'); return; }
     const diff = jeonse - newDep;
     const monthly = diff * rate / 12;
     document.getElementById('convert-main-label').textContent = '월세';
@@ -731,7 +528,7 @@ function calcConvert() {
   } else {
     const mDep  = parseVal('monthly-deposit-input') || 0;
     const mRent = parseVal('monthly-rent-input');
-    if (!mRent || !rate) { alert('값을 입력해 주세요.'); return; }
+    if (!mRent || !rate) { toast('값을 입력해 주세요.'); return; }
     const jeonse = mDep + (mRent * 12 / rate);
     document.getElementById('convert-main-label').textContent = '전세 환산금액';
     document.getElementById('convert-main-value').textContent = fmt(jeonse);
@@ -750,7 +547,7 @@ function calcYield() {
   const rent    = parseVal('yield-rent');
   const cost    = parseVal('yield-cost') || 0;
 
-  if (!price || !rent) { alert('매입 가격과 월세를 입력해 주세요.'); return; }
+  if (!price || !rent) { toast('매입 가격과 월세를 입력해 주세요.'); return; }
 
   const invest = price - deposit;
   const annualRent = rent * 12;
@@ -773,7 +570,7 @@ function calcTax() {
   const count   = parseInt(document.getElementById('tax-count').value);
   const region  = document.getElementById('tax-region').value;
 
-  if (!price) { alert('매입 가격을 입력해 주세요.'); return; }
+  if (!price) { toast('매입 가격을 입력해 주세요.'); return; }
 
   let taxRate = 0;
   let agriRate = 0;
@@ -785,22 +582,19 @@ function calcTax() {
     taxRate = 0.04; agriRate = 0.002; eduRate = 0.004;
   } else {
     // 주택
-    const priceW = price * 10000; // 원 단위
-    if (count === 1) {
-      if      (priceW <= 60000000)   { taxRate = 0.01; }
-      else if (priceW <= 90000000)   { taxRate = 0.02; }
-      else if (priceW <= 900000000)  { taxRate = 0.03; }
-      else                           { taxRate = 0.03; }
-      agriRate = taxRate === 0.01 ? 0 : 0.002;
-      eduRate  = taxRate * 0.1;
-    } else if (count === 2) {
-      taxRate  = region === 'adjust' ? 0.08 : 0.03;
-      agriRate = 0.006;
+    const eok = price / 10000; // 만원 → 억원
+    const large = document.getElementById('tax-area').value === 'large';
+    const heavy = count >= 3 ? (region === 'adjust' ? 0.12 : 0.08)
+                : count === 2 && region === 'adjust' ? 0.08 : 0;
+    if (heavy) {
+      taxRate  = heavy;
       eduRate  = 0.004;
+      agriRate = large ? (heavy === 0.12 ? 0.01 : 0.006) : 0;
     } else {
-      taxRate  = region === 'adjust' ? 0.12 : 0.08;
-      agriRate = 0.006;
-      eduRate  = 0.004;
+      // 일반세율: 6억 이하 1%, 6억~9억은 (억 × 2/3 − 3)%, 9억 초과 3%
+      taxRate  = eok <= 6 ? 0.01 : eok <= 9 ? Math.round((eok * 2 / 3 - 3) * 100) / 10000 : 0.03;
+      eduRate  = taxRate * 0.1;
+      agriRate = large ? 0.002 : 0; // 농특세는 85㎡ 초과만
     }
   }
 
@@ -817,12 +611,5 @@ function calcTax() {
   document.getElementById('tax-result').classList.add('show');
 }
 </script>
-<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;text-align:center;">
-    <ins class="kakao_ad_area" style="display:none;"
-    data-ad-unit="DAN-vn1s10pEMwFZb1iA"
-    data-ad-width="320"
-    data-ad-height="50"></ins>
-    <script type="text/javascript" src="//t1.kakaocdn.net/kas/static/ba.min.js" async></script>
-  </div>
 </body>
 </html>

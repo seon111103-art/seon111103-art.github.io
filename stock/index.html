@@ -1,8 +1,8 @@
-﻿<!DOCTYPE html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-app="stock">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>실시간 주식 차트 | 미국·국내 주식 시세</title>
   <meta name="description" content="애플, 테슬라, 삼성전자 등 미국·국내 주식 실시간 시세와 차트를 확인하세요." />
   <meta name="google-adsense-account" content="ca-pub-5695400087151759">
@@ -11,193 +11,73 @@
   <script src="https://cdn.jsdelivr.net/npm/luxon@3/build/global/luxon.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-luxon@1"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-financial@0.1.1/dist/chartjs-chart-financial.min.js"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --bg-page:#f5f5f7; --bg-card:#ffffff; --bg-input:#f5f5f7;
-      --border:#d2d2d7; --accent:#0066cc;
-      --green:#34c759; --red:#ff3b30;
-      --text-main:#1d1d1f; --text-sub:#6e6e73; --text-faint:#aeaeb2;
-      --shadow:0 1px 3px rgba(0,0,0,0.08);
-    }
-    body.dark {
-      --bg-page:#000; --bg-card:#1c1c1e; --bg-input:#2c2c2e;
-      --border:#38383a; --accent:#0a84ff;
-      --green:#30d158; --red:#ff453a;
-      --text-main:#f5f5f7; --text-sub:#98989d; --text-faint:#48484a;
-      --shadow:0 1px 6px rgba(0,0,0,0.4);
-    }
-    body { font-family:-apple-system,'Pretendard','Noto Sans KR',sans-serif; background:var(--bg-page); color:var(--text-main); -webkit-font-smoothing:antialiased; transition:background .25s,color .25s; }
-
-    header { background:var(--bg-card); border-bottom:1px solid var(--border); padding:56px 24px 22px; text-align:center; position:relative; }
-    header h1 { font-size:1.7rem; font-weight:700; letter-spacing:-.5px; margin-bottom:4px; }
-    header p { font-size:.9rem; color:var(--text-sub); }
-
-    .page-mascot { width:90px; height:90px; object-fit:contain; margin-bottom:6px; filter:drop-shadow(0 3px 8px rgba(0,0,0,0.15)); animation:mascot-bounce 2.5s ease-in-out infinite; display:block; margin-left:auto; margin-right:auto; }
-    @keyframes mascot-bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-    .theme-toggle { position:fixed; top:20px; right:20px; z-index:10000; background:var(--bg-input); border:1px solid var(--border); border-radius:20px; padding:6px 14px; cursor:pointer; color:var(--text-sub); font-size:.82rem; font-weight:600; transition:all .2s; }
-    .theme-toggle:hover { border-color:var(--accent); color:var(--accent); }
-
-    /* 탭 */
-    .tab-bar { background:var(--bg-card); border-bottom:1px solid var(--border); padding:10px 12px; display:flex; gap:8px; position:sticky; top:0; z-index:100; overflow-x:auto; -webkit-overflow-scrolling:touch; }
-    .tab-bar::-webkit-scrollbar { display:none; }
-    .tab-btn { padding:8px 16px; font-size:.86rem; font-weight:700; color:var(--text-sub); border:1px solid var(--border); border-radius:20px; background:var(--bg-input); cursor:pointer; transition:all .2s; white-space:nowrap; flex-shrink:0; }
-    .tab-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
-    .tab-btn:hover { border-color:var(--accent); color:var(--accent); }
-    .tab-btn.active:hover { color:#fff; }
-
-    main { max-width:1000px; margin:0 auto; padding:24px 16px; }
-
-    /* 검색 */
-    .search-wrap { background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:16px 20px; margin-bottom:16px; box-shadow:var(--shadow); }
-    .search-box { display:flex; align-items:center; gap:10px; background:var(--bg-input); border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin-bottom:14px; }
-    .search-box input { border:none; background:transparent; outline:none; font-size:.92rem; color:var(--text-main); width:100%; caret-color:var(--accent); }
-    .search-box input::placeholder { color:var(--text-faint); }
-    .cat-section { margin-bottom:14px; }
-    .cat-header { display:flex; align-items:center; gap:5px; font-size:.75rem; font-weight:700; color:var(--text-sub); margin-bottom:7px; padding-left:2px; letter-spacing:.3px; }
-    .cat-stocks { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
-    .cat-stocks::-webkit-scrollbar { display:none; }
-    .cat-stock-btn { flex-shrink:0; background:var(--bg-input); border:1px solid var(--border); border-radius:10px; padding:5px 13px; font-size:.8rem; font-weight:700; cursor:pointer; color:var(--text-sub); transition:all .2s; white-space:nowrap; }
-    .cat-stock-btn:hover, .cat-stock-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
-
-    /* 차트 그리드 */
-    .chart-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-bottom:24px; }
-    .chart-card { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:18px 20px; box-shadow:var(--shadow); position:relative; }
-    .chart-card .remove-btn { position:absolute; top:12px; right:14px; background:none; border:none; cursor:pointer; color:var(--text-faint); font-size:1.1rem; line-height:1; padding:2px 6px; border-radius:6px; transition:all .2s; }
-    .chart-card .remove-btn:hover { background:var(--bg-input); color:var(--red); }
-    .chart-top { margin-bottom:10px; }
-    .chart-symbol { font-size:.72rem; font-weight:700; color:var(--text-faint); text-transform:uppercase; letter-spacing:.5px; }
-    .chart-name { font-size:1rem; font-weight:700; margin:2px 0; }
-    .chart-price { font-size:1.4rem; font-weight:700; }
-    .chart-change { font-size:.88rem; font-weight:700; margin-top:2px; }
-    .up { color:var(--green); }
-    .down { color:var(--red); }
-    .chart-meta { font-size:.75rem; color:var(--text-faint); margin-top:4px; }
-    .chart-canvas-wrap { height:100px; position:relative; margin-top:12px; }
-
-    /* 검색 결과 */
-    .search-results { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-bottom:16px; box-shadow:var(--shadow); }
-    .search-result-item { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--border); cursor:pointer; transition:background .15s; }
-    .search-result-item:last-child { border-bottom:none; }
-    .search-result-item:hover { background:var(--bg-input); }
-    .result-name { font-size:.9rem; font-weight:700; }
-    .result-symbol { font-size:.75rem; color:var(--text-faint); }
-    .result-add { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:5px 12px; font-size:.78rem; font-weight:700; cursor:pointer; }
-
-    .empty-state { text-align:center; padding:48px 20px; color:var(--text-faint); }
-    .empty-icon { font-size:2.5rem; margin-bottom:10px; }
-
-    .chart-type-btn { background:var(--bg-input); border:1px solid var(--border); border-radius:8px; padding:4px 10px; font-size:.75rem; font-weight:700; cursor:pointer; color:var(--text-sub); transition:all .2s; }
-    .chart-type-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
-    .interval-row { display:flex; gap:4px; margin:4px 0; overflow-x:auto; scrollbar-width:none; }
-    .interval-row::-webkit-scrollbar { display:none; }
-    .interval-btn { flex-shrink:0; background:var(--bg-input); border:1px solid var(--border); border-radius:7px; padding:3px 9px; font-size:.7rem; font-weight:700; cursor:pointer; color:var(--text-sub); transition:all .2s; white-space:nowrap; }
-    .interval-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
-    .loading-card { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:32px; text-align:center; color:var(--text-faint); }
-    .spinner { width:24px; height:24px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; margin:0 auto 8px; }
-    @keyframes spin { to { transform:rotate(360deg); } }
-
-    /* 증권사 */
-    .broker-section { margin-bottom: 24px; }
-    .section-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
-    .broker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-    .broker-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 12px; text-decoration: none; color: var(--text-main); display: flex; flex-direction: column; gap: 4px; transition: all .2s; box-shadow: var(--shadow); }
-    .broker-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.1); }
-    .broker-name { font-size: .88rem; font-weight: 700; }
-    .broker-sub { font-size: .72rem; color: var(--text-faint); }
-
-    /* 쿠팡 */
-    .coupang-section { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:24px; margin-bottom:20px; text-align:center; box-shadow:var(--shadow); }
-    .coupang-section h2 { font-size:1rem; font-weight:700; margin-bottom:4px; }
-    .coupang-section p { font-size:.82rem; color:var(--text-sub); margin-bottom:16px; }
-    .coupang-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:10px; }
-    .coupang-card { border:1px solid var(--border); border-radius:12px; padding:16px 10px; text-decoration:none; color:var(--text-main); background:var(--bg-input); display:flex; flex-direction:column; align-items:center; gap:6px; transition:all .2s; }
-    .coupang-card:hover { border-color:var(--red); transform:translateY(-2px); }
-    .c-badge { background:var(--red); color:#fff; font-size:.68rem; padding:2px 8px; border-radius:10px; font-weight:600; }
-    .coupang-notice { font-size:.72rem; color:var(--text-faint); margin-top:4px; }
-
-    /* 그때 샀으면? */
-    .whatif-section { margin-bottom:28px; }
-    .whatif-card { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:24px; box-shadow:var(--shadow); }
-    .whatif-row { display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap; }
-    .whatif-select, .whatif-custom {
-      flex:1; min-width:140px; background:var(--bg-input); border:1px solid var(--border);
-      border-radius:10px; padding:9px 12px; font-size:.88rem; color:var(--text-main);
-      outline:none; font-family:inherit;
-    }
-    .whatif-select:focus, .whatif-custom:focus { border-color:var(--accent); }
-    .whatif-year-label { text-align:center; font-size:1.6rem; font-weight:700; color:var(--accent); margin-bottom:10px; }
-    .whatif-slider { width:100%; accent-color:var(--accent); cursor:pointer; }
-    .whatif-marks { display:flex; justify-content:space-between; font-size:.7rem; color:var(--text-faint); margin-top:4px; margin-bottom:18px; }
-    .whatif-btn { width:100%; background:var(--accent); color:#fff; border:none; border-radius:12px; padding:14px; font-size:1rem; font-weight:700; cursor:pointer; transition:background .2s; font-family:inherit; }
-    .whatif-btn:hover { filter:brightness(1.1); }
-    .whatif-btn:disabled { opacity:.5; cursor:not-allowed; }
-    .whatif-result { margin-top:16px; background:var(--bg-input); border-radius:12px; padding:20px; text-align:center; display:none; }
-    .wi-pct { font-size:2.4rem; font-weight:700; margin:8px 0 6px; }
-    .wi-box { background:var(--bg-card); border-radius:10px; padding:14px 16px; font-size:.85rem; text-align:left; margin-top:14px; line-height:2; }
-
-    footer { text-align:center; padding:28px 20px; font-size:.78rem; color:var(--text-faint); border-top:1px solid var(--border); }
-
-    @media(max-width:600px) {
-      header h1 { font-size:1.3rem; }
-  
-    .page-mascot { width:90px; height:90px; object-fit:contain; margin-bottom:6px; filter:drop-shadow(0 3px 8px rgba(0,0,0,0.15)); animation:mascot-bounce 2.5s ease-in-out infinite; display:block; margin-left:auto; margin-right:auto; }
-    @keyframes mascot-bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-    .theme-toggle { top:14px; right:12px; }
-      .chart-grid { grid-template-columns:1fr; }
-      .tab-btn { padding:12px 14px; font-size:.82rem; }
-    }
-  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="/gguldanji.css?v=1" />
+  <script src="/gguldanji.js?v=1"></script>
 </head>
 <body>
 
-<header>
-  <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn">🌙 다크</button>
-  <img class="page-mascot" src="character.png" alt="주식 캐릭터" />
-  <h1>📈 실시간 주식 차트</h1>
-  <p>미국·국내 주식 시세와 차트를 한눈에 &nbsp;·&nbsp; <span id="refresh-status" style="font-size:.8rem;color:var(--text-faint);">자동 갱신 대기 중</span></p>
+<header class="g-hdr">
+  <div class="hdr-inner">
+    <div class="hdr-row">
+      <a class="icon-btn" href="/" aria-label="꿀단지 홈으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></a><a class="hdr-brand" href="/">꿀단지</a>
+      <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="다크 모드 전환"></button>
+    </div>
+    <div class="hdr-main">
+      <div class="hdr-text"><h1>실시간 주식 차트</h1><p>국내·미국 주식과 주요 지수</p><p class="note"><span id="refresh-status">자동 갱신 대기 중</span></p></div>
+      <img class="page-mascot" src="char.webp" alt="" />
+    </div>
+  </div>
+  <svg class="header-wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,28 C360,48 1080,8 1440,28 L1440,48 L0,48 Z"/></svg>
 </header>
 
-<div class="tab-bar">
-  <button class="tab-btn active" onclick="switchTab('us')" id="tab-us">🇺🇸 미국주식</button>
-  <button class="tab-btn" onclick="switchTab('kr')" id="tab-kr">🇰🇷 국내주식</button>
-  <button class="tab-btn" onclick="switchTab('idx')" id="tab-idx">📊 지수</button>
-  <button class="tab-btn" onclick="switchTab('div')" id="tab-div">💰 배당주</button>
-</div>
 
 <main>
+  <div class="index-row" id="index-row"></div>
+
 
   <!-- 검색 -->
   <div class="search-wrap">
     <div class="search-box">
-      <span style="color:var(--text-faint)">🔍</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
       <input type="text" id="search-input" placeholder="종목명·티커 검색 (예: 애플, AAPL, 삼성전자)" oninput="onSearch()" onkeydown="if(event.key==='Enter')searchDirect()" />
-      <button onclick="searchDirect()" style="background:var(--accent);color:#fff;border:none;border-radius:8px;padding:5px 12px;font-size:.8rem;font-weight:700;cursor:pointer;white-space:nowrap;">검색</button>
+      <button class="search-go" onclick="searchDirect()">검색</button>
     </div>
-    <div id="quick-btns" style="display:none; flex-wrap:wrap; gap:8px; margin-top:12px;"></div>
   </div>
 
   <!-- 검색 결과 -->
-  <div class="search-results" id="search-results" style="display:none;"></div>
+  <div class="search-results stock-results" id="search-results"></div>
 
   <!-- 차트 카드들 -->
   <div class="chart-grid" id="chart-grid">
     <div class="empty-state">
       <div class="empty-icon">📊</div>
-      <p>위에서 종목을 선택하면<br>차트가 여기에 표시됩니다</p>
+      <p>아래에서 종목을 누르면<br>차트가 여기에 표시됩니다</p>
     </div>
   </div>
 
   <!-- 많이 추가 경고 -->
-  <div id="overload-warn" style="display:none; background:#fff3cd; border:1px solid #ffc107; border-radius:12px; padding:12px 16px; margin-bottom:16px; font-size:.84rem; color:#856404;">
+  <div class="overload-warn" id="overload-warn">
     ⚠️ 종목을 많이 추가하면 페이지가 느려질 수 있습니다. 필요한 종목만 선택하는 것을 권장합니다.
   </div>
+
+  <!-- 종목 고르기 -->
+  <div class="section-head"><h2 class="section-title">종목 고르기</h2></div>
+</main>
+<div class="tab-bar">
+  <button class="tab-btn" onclick="switchTab('us')" id="tab-us">미국주식</button>
+  <button class="tab-btn active" onclick="switchTab('kr')" id="tab-kr">국내주식</button>
+  <button class="tab-btn" onclick="switchTab('idx')" id="tab-idx">지수</button>
+  <button class="tab-btn" onclick="switchTab('div')" id="tab-div">배당주</button>
+</div>
+<main>
+  <div id="quick-btns"></div>
 
   <!-- 그때 샀으면? -->
   <div class="whatif-section">
     <h2 class="section-title">🤔 그때 샀으면?</h2>
     <div class="whatif-card">
-      <input class="whatif-custom" id="wi-custom" placeholder="종목명·티커 입력 (예: 애플, AAPL, 삼성전자, TSLA)" style="width:100%;margin-bottom:18px;" />
+      <input class="whatif-custom" id="wi-custom" placeholder="종목명·티커 입력 (예: 애플, AAPL, 삼성전자, TSLA)" />
       <div class="whatif-year-label" id="wi-year-label">2015년</div>
       <input type="range" class="whatif-slider" id="wi-year" min="2000" max="2024" value="2015" oninput="wiUpdateYear()" />
       <div class="whatif-marks">
@@ -269,81 +149,77 @@
     <p>투자 전 꼭 읽어야 할 필독서</p>
     <div class="coupang-grid">
       <a class="coupang-card" href="https://link.coupang.com/a/epUKFg" target="_blank" rel="noopener">
-        <span style="font-size:1.8rem">📖</span>
-        <span style="font-size:.85rem;font-weight:700;text-align:center">주식투자 무작정 따라하기</span>
-        <span style="font-size:.75rem;color:var(--text-sub);text-align:center">초보자 필독서</span>
+        <span class="c-ico">📖</span>
+        <span class="c-name">주식투자 무작정 따라하기</span>
+        <span class="c-desc">초보자 필독서</span>
         <span class="c-badge">쿠팡 최저가</span>
       </a>
       <a class="coupang-card" href="https://link.coupang.com/a/epULrV" target="_blank" rel="noopener">
-        <span style="font-size:1.8rem">🇺🇸</span>
-        <span style="font-size:.85rem;font-weight:700;text-align:center">미국주식 무작정 따라하기</span>
-        <span style="font-size:.75rem;color:var(--text-sub);text-align:center">해외투자 완벽 가이드</span>
+        <span class="c-ico">🇺🇸</span>
+        <span class="c-name">미국주식 무작정 따라하기</span>
+        <span class="c-desc">해외투자 완벽 가이드</span>
         <span class="c-badge">쿠팡 최저가</span>
       </a>
       <a class="coupang-card" href="https://link.coupang.com/a/epUMzc" target="_blank" rel="noopener">
-        <span style="font-size:1.8rem">💰</span>
-        <span style="font-size:.85rem;font-weight:700;text-align:center">현명한 투자자</span>
-        <span style="font-size:.75rem;color:var(--text-sub);text-align:center">벤저민 그레이엄 · 가치투자 바이블</span>
+        <span class="c-ico">💰</span>
+        <span class="c-name">현명한 투자자</span>
+        <span class="c-desc">벤저민 그레이엄 · 가치투자 바이블</span>
         <span class="c-badge">쿠팡 최저가</span>
       </a>
       <a class="coupang-card" href="https://link.coupang.com/a/epUNlZ" target="_blank" rel="noopener">
-        <span style="font-size:1.8rem">📊</span>
-        <span style="font-size:.85rem;font-weight:700;text-align:center">피터 린치의 이기는 투자</span>
-        <span style="font-size:.75rem;color:var(--text-sub);text-align:center">전설적 펀드매니저의 투자법</span>
+        <span class="c-ico">📊</span>
+        <span class="c-name">피터 린치의 이기는 투자</span>
+        <span class="c-desc">전설적 펀드매니저의 투자법</span>
         <span class="c-badge">쿠팡 최저가</span>
       </a>
     </div>
     <p class="coupang-notice">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
   </div>
 
-  <section style="max-width:1100px;margin:0 auto 32px;padding:0 16px;">
-    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:28px 32px;box-shadow:var(--shadow);">
-      <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:16px;color:var(--text-main);">📈 실시간 주식 차트 이용 안내</h2>
-      <p style="font-size:.9rem;line-height:1.8;color:var(--text-sub);margin-bottom:14px;">본 주식 차트는 Yahoo Finance 데이터를 기반으로 삼성전자, 애플, 테슬라 등 국내외 주요 종목의 실시간 주가와 차트를 제공합니다. 투자 결정 전 다양한 지표를 종합적으로 분석하는 것이 중요합니다.</p>
-      <h3 style="font-size:.95rem;font-weight:700;margin-bottom:10px;color:var(--text-main);">💡 주식 차트 기초 용어</h3>
-      <ul style="font-size:.88rem;line-height:2;color:var(--text-sub);padding-left:20px;">
+  
+</main>
+
+
+
+<div class="folds">
+<h2 class="section-title">알아두면 좋은 정보</h2>
+<details class="fold"><summary>📈 실시간 주식 차트 이용 안내</summary><div class="fold-body"><p>본 주식 차트는 Yahoo Finance 데이터를 기반으로 삼성전자, 애플, 테슬라 등 국내외 주요 종목의 실시간 주가와 차트를 제공합니다. 투자 결정 전 다양한 지표를 종합적으로 분석하는 것이 중요합니다.</p>
+      <h3>💡 주식 차트 기초 용어</h3>
+      <ul>
         <li><strong>시가</strong>: 당일 거래 시작 가격</li>
         <li><strong>종가</strong>: 당일 거래 마감 가격</li>
         <li><strong>고가/저가</strong>: 당일 최고/최저 거래 가격</li>
         <li><strong>거래량</strong>: 하루 동안 거래된 주식 수량</li>
         <li><strong>등락률</strong>: 전일 종가 대비 현재가 변동 비율</li>
       </ul>
-      <h3 style="font-size:.95rem;font-weight:700;margin:16px 0 10px;color:var(--text-main);">⚠️ 투자 유의사항</h3>
-      <p style="font-size:.88rem;line-height:1.8;color:var(--text-sub);">주식 투자는 원금 손실 위험이 있으며 과거 수익률이 미래 수익을 보장하지 않습니다. 본 차트는 참고용이며 투자 판단의 최종 책임은 본인에게 있습니다. 전문 투자 상담이 필요하신 분은 금융 전문가에게 문의하시기 바랍니다.</p>
-    </div>
-  </section>
-</main>
-
-<section style="max-width:860px;margin:0 auto 40px;padding:0 20px;">
-  <div style="background:#fff;border:1px solid #e0e0e0;border-radius:18px;padding:28px 28px;">
-    <h2 style="font-size:1.05rem;font-weight:700;margin-bottom:16px;color:#222;">📈 주식 투자 기초 완벽 가이드</h2>
-    <p style="font-size:.88rem;line-height:1.85;color:#555;margin-bottom:14px;">주식(株式)은 기업의 소유권을 나눈 증서입니다. 주식을 사면 해당 기업의 주주가 되어 기업 성장에 따른 주가 상승 이익과 배당금을 받을 수 있습니다. 국내 주식은 오전 9시~오후 3시 30분(정규장), 미국 주식은 한국 기준 밤 11시 30분~새벽 6시(서머타임 적용 시 1시간 당겨짐)에 거래됩니다.</p>
-    <h3 style="font-size:.95rem;font-weight:700;margin:18px 0 10px;color:#222;">📊 국내 주식 vs 미국 주식 비교</h3>
-    <ul style="font-size:.88rem;line-height:2;color:#555;padding-left:20px;margin-bottom:14px;">
+      <h3>⚠️ 투자 유의사항</h3>
+      <p>주식 투자는 원금 손실 위험이 있으며 과거 수익률이 미래 수익을 보장하지 않습니다. 본 차트는 참고용이며 투자 판단의 최종 책임은 본인에게 있습니다. 전문 투자 상담이 필요하신 분은 금융 전문가에게 문의하시기 바랍니다.</p></div></details>
+<details class="fold"><summary>📈 주식 투자 기초 완벽 가이드</summary><div class="fold-body"><p>주식(株式)은 기업의 소유권을 나눈 증서입니다. 주식을 사면 해당 기업의 주주가 되어 기업 성장에 따른 주가 상승 이익과 배당금을 받을 수 있습니다. 국내 주식은 오전 9시~오후 3시 30분(정규장), 미국 주식은 한국 기준 밤 11시 30분~새벽 6시(서머타임 적용 시 1시간 당겨짐)에 거래됩니다.</p>
+    <h3>📊 국내 주식 vs 미국 주식 비교</h3>
+    <ul>
       <li><strong>국내 주식</strong>: 원화 거래. 양도소득세 없음(대주주 제외). 배당소득세 15.4%. 거래세 0.18%(코스피).</li>
       <li><strong>미국 주식</strong>: 달러 거래로 환율 영향 받음. 연간 250만 원 초과 수익 시 양도소득세 22%. 배당 원천징수세 15%.</li>
       <li><strong>ETF(상장지수펀드)</strong>: 여러 종목에 자동 분산 투자. 초보자에게 가장 추천되는 투자 방법.</li>
     </ul>
-    <h3 style="font-size:.95rem;font-weight:700;margin:18px 0 10px;color:#222;">💡 주식 차트 보는 법</h3>
-    <ul style="font-size:.88rem;line-height:2;color:#555;padding-left:20px;margin-bottom:14px;">
+    <h3>💡 주식 차트 보는 법</h3>
+    <ul>
       <li><strong>캔들차트</strong>: 빨간색(양봉)은 시가보다 종가가 높을 때, 파란색(음봉)은 시가보다 종가가 낮을 때.</li>
       <li><strong>거래량</strong>: 차트 하단 막대. 거래량이 급증하면 큰 움직임의 신호일 수 있음.</li>
       <li><strong>이동평균선</strong>: 20일선(단기), 60일선(중기), 120일선(장기). 주가가 이동평균선 위에 있으면 상승 추세.</li>
     </ul>
-    <h3 style="font-size:.95rem;font-weight:700;margin:18px 0 10px;color:#222;">❓ 자주 묻는 질문</h3>
-    <div style="display:flex;flex-direction:column;gap:10px;">
-      <div style="background:#f7f7f7;border-radius:10px;padding:12px 14px;">
-        <p style="font-size:.88rem;font-weight:700;color:#222;margin-bottom:4px;">Q. 주식 투자는 얼마부터 시작할 수 있나요?</p>
-        <p style="font-size:.85rem;color:#555;line-height:1.7;">A. 토스증권·카카오페이증권의 소수점 주식 서비스를 이용하면 단 1,000원으로도 애플·테슬라 같은 고가 주식을 살 수 있습니다. 국내 주식도 보통 몇천 원~수만 원으로 시작 가능합니다.</p>
+    <h3>❓ 자주 묻는 질문</h3>
+    <div>
+      <div>
+        <p>Q. 주식 투자는 얼마부터 시작할 수 있나요?</p>
+        <p>A. 토스증권·카카오페이증권의 소수점 주식 서비스를 이용하면 단 1,000원으로도 애플·테슬라 같은 고가 주식을 살 수 있습니다. 국내 주식도 보통 몇천 원~수만 원으로 시작 가능합니다.</p>
       </div>
-      <div style="background:#f7f7f7;border-radius:10px;padding:12px 14px;">
-        <p style="font-size:.88rem;font-weight:700;color:#222;margin-bottom:4px;">Q. 주식과 ETF 중 초보자에게 뭐가 더 좋나요?</p>
-        <p style="font-size:.85rem;color:#555;line-height:1.7;">A. 초보자에게는 ETF를 추천합니다. ETF는 하나를 사면 여러 종목에 자동으로 분산 투자되어 개별 종목 리스크가 줄어듭니다. S&P500 ETF나 나스닥100 ETF 적립식 투자가 가장 무난한 시작점입니다.</p>
+      <div>
+        <p>Q. 주식과 ETF 중 초보자에게 뭐가 더 좋나요?</p>
+        <p>A. 초보자에게는 ETF를 추천합니다. ETF는 하나를 사면 여러 종목에 자동으로 분산 투자되어 개별 종목 리스크가 줄어듭니다. S&P500 ETF나 나스닥100 ETF 적립식 투자가 가장 무난한 시작점입니다.</p>
       </div>
     </div>
-    <p style="font-size:.82rem;color:#888;margin-top:16px;">더 자세한 주식 투자 정보는 <a href="/guide/stock-basics.html" style="color:#0066cc;">주식 투자 시작하기 가이드</a>를 참고하세요.</p>
-  </div>
-</section>
+    <p>더 자세한 주식 투자 정보는 <a href="/guide/stock-basics.html">주식 투자 시작하기 가이드</a>를 참고하세요.</p></div></details>
+</div>
 
 <footer>
   <p>주식 정보는 Yahoo Finance 기준이며 실제 거래 가격과 다를 수 있습니다. 투자 판단의 책임은 본인에게 있습니다.</p>
@@ -351,14 +227,6 @@
 </footer>
 
 <script>
-/* 테마 */
-const savedTheme = localStorage.getItem('stock-theme');
-if (savedTheme === 'dark') { document.body.classList.add('dark'); document.getElementById('theme-btn').textContent = '☀️ 라이트'; }
-function toggleTheme() {
-  const d = document.body.classList.toggle('dark');
-  document.getElementById('theme-btn').textContent = d ? '☀️ 라이트' : '🌙 다크';
-  localStorage.setItem('stock-theme', d ? 'dark' : 'light');
-}
 
 /* 종목 데이터 */
 const STOCKS = {
@@ -600,7 +468,7 @@ const INTERVALS = [
   { label:'주',   interval:'1wk',  range:'1y' },
 ];
 
-let currentTab = 'us';
+let currentTab = 'kr';
 let activeCharts = {};
 const chartInstances = {};
 const chartDataStore = {}; // {canvasId: {closes, ohlc, isUp, symbol, name, chartType, interval, range}}
@@ -615,19 +483,35 @@ function switchTab(tab) {
   renderQuickBtns();
 }
 
-/* 지수·배당주 탭만 빠른 선택 버튼 표시 */
+/* 분류별 종목 버튼 */
 function renderQuickBtns() {
-  const el = document.getElementById('quick-btns');
-  if (currentTab === 'us' || currentTab === 'kr') {
-    el.style.display = 'none';
-    el.innerHTML = '';
-    return;
-  }
-  const stocks = STOCKS[currentTab];
-  el.style.display = 'flex';
-  el.innerHTML = stocks.map(s =>
-    `<button class="cat-stock-btn ${activeCharts[s.symbol] ? 'active' : ''}" onclick="toggleStock('${s.symbol}','${s.name}')">${s.name}</button>`
-  ).join('');
+  const list = STOCKS[currentTab];
+  const btn = s => `<button class="cat-stock-btn ${activeCharts[s.symbol] ? 'active' : ''}" onclick="pickStock('${s.symbol}')">${s.name}</button>`;
+  document.getElementById('quick-btns').innerHTML = CATS[currentTab]
+    ? CATS[currentTab].map(c => `<div class="cat-section"><div class="cat-header">${c.icon} ${c.name}</div><div class="cat-stocks">${c.symbols.map(x => list.find(s => s.symbol === x)).filter(Boolean).map(btn).join('')}</div></div>`).join('')
+    : `<div class="cat-stocks wrap">${list.map(btn).join('')}</div>`;
+}
+const findStock = symbol => Object.values(STOCKS).flat().find(s => s.symbol === symbol);
+function pickStock(symbol) {
+  const opening = !activeCharts[symbol];
+  toggleStock(symbol, findStock(symbol)?.name || symbol);
+  if (opening) document.getElementById('chart-grid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* 상단 지수 */
+async function renderIndexes() {
+  const list = [['^KS11', '코스피'], ['^KQ11', '코스닥'], ['^IXIC', '나스닥'], ['^GSPC', 'S&P 500']];
+  const row = document.getElementById('index-row');
+  row.innerHTML = list.map(([s, n]) => `<button class="index-tile" onclick="pickStock('${s}')"><span class="tile-label">${n}</span><span class="tile-val"><i class="skel"></i></span><span class="tile-chg"></span></button>`).join('');
+  list.forEach(async ([s], i) => {
+    const el = row.children[i], val = el.querySelector('.tile-val'), chg = el.querySelector('.tile-chg');
+    try {
+      const q = dailyQuote(await fetchYahoo(s, 'interval=1d&range=5d', 180000));
+      val.textContent = q.price.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      chg.textContent = `${q.change >= 0 ? '▲' : '▼'} ${Math.abs(q.pct).toFixed(2)}%`;
+      chg.classList.add(q.change >= 0 ? 'up' : 'down');
+    } catch (e) { val.textContent = '-'; chg.textContent = '잠시 후 다시 확인해 주세요'; }
+  });
 }
 
 /* 검색 */
@@ -652,7 +536,7 @@ function onSearch() {
         <div class="result-name">${s.name}</div>
         <div class="result-symbol">${s.symbol}</div>
       </div>
-      <button class="result-add">${activeCharts[s.symbol] ? '제거' : '+ 추가'}</button>
+      <button class="result-add">${activeCharts[s.symbol] ? '닫기' : '차트 보기'}</button>
     </div>`).join('');
 }
 
@@ -663,11 +547,9 @@ function searchDirect() {
   const symbol = q.toUpperCase().replace(/\s/g,'');
   const all = [...STOCKS.us, ...STOCKS.kr, ...STOCKS.idx];
   const found = all.find(s => s.symbol.toUpperCase() === symbol || s.name === q);
-  if (found) {
-    addChart(found.symbol, found.name);
-  } else {
-    addChart(symbol, symbol);
-  }
+  const target = found || { symbol, name: symbol };
+  if (!/^[A-Z0-9.^=\-]+$/.test(target.symbol)) { toast('목록에 없는 종목이에요. 티커로 입력해 주세요. (예: AAPL, 005930.KS)'); return; }
+  if (!activeCharts[target.symbol]) addChart(target.symbol, target.name);
   document.getElementById('search-input').value = '';
   document.getElementById('search-results').style.display = 'none';
 }
@@ -691,6 +573,7 @@ function updateWarn() {
 async function addChart(symbol, name) {
   activeCharts[symbol] = true;
   updateWarn();
+  renderQuickBtns();
 
   const grid = document.getElementById('chart-grid');
   // 빈 상태 제거
@@ -703,7 +586,8 @@ async function addChart(symbol, name) {
   loadingDiv.id = loadingId;
   loadingDiv.className = 'chart-card';
   loadingDiv.innerHTML = `<div class="loading-card"><div class="spinner"></div><p style="font-size:.82rem">${name} 불러오는 중...</p></div>`;
-  grid.appendChild(loadingDiv);
+  grid.prepend(loadingDiv);
+  grid.scrollTo({ left: 0 });
 
   try {
     const data = await fetchStock(symbol);
@@ -720,6 +604,7 @@ async function addChart(symbol, name) {
 /* 차트 카드 렌더 */
 function renderChartCard(el, symbol, name, data) {
   const { price, prevClose, closes, ohlc, currency } = data;
+  const isPoint = symbol.startsWith('^'); // 지수는 화폐 단위 없음
   const change = price - prevClose;
   const changePct = (change / prevClose) * 100;
   const isUp = change >= 0;
@@ -728,8 +613,9 @@ function renderChartCard(el, symbol, name, data) {
   const canvasId = `canvas-${symbol.replace(/[^a-zA-Z0-9]/g,'_')}`;
 
   const fmtPrice = n => {
+    if (isPoint) return n.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     if (currency === 'KRW') return Math.round(n).toLocaleString('ko-KR') + '원';
-    return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    return (n < 0 ? '-$' : '$') + Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
   };
 
   el.innerHTML = `
@@ -741,9 +627,9 @@ function renderChartCard(el, symbol, name, data) {
       <div class="chart-change ${cls}">${sign}${fmtPrice(change)} (${sign}${changePct.toFixed(2)}%)</div>
       <div class="chart-meta">전일 종가 ${fmtPrice(prevClose)}</div>
     </div>
-    <div style="display:flex;gap:6px;margin:8px 0 2px;">
-      <button class="chart-type-btn active" id="btn-line-${canvasId}" onclick="switchChartType('${canvasId}','line')">📈 라인</button>
-      <button class="chart-type-btn" id="btn-candle-${canvasId}" onclick="switchChartType('${canvasId}','candlestick')">🕯️ 캔들</button>
+    <div class="type-row">
+      <button class="chart-type-btn active" id="btn-line-${canvasId}" onclick="switchChartType('${canvasId}','line')">라인</button>
+      <button class="chart-type-btn" id="btn-candle-${canvasId}" onclick="switchChartType('${canvasId}','candlestick')">캔들</button>
     </div>
     <div class="interval-row" id="ivrow-${canvasId}">
       ${INTERVALS.map(iv => `<button class="interval-btn${iv.interval==='1d'?' active':''}" data-interval="${iv.interval}" onclick="switchInterval('${canvasId}','${iv.interval}','${iv.range}')">${iv.label}</button>`).join('')}
@@ -752,7 +638,7 @@ function renderChartCard(el, symbol, name, data) {
       <canvas id="${canvasId}"></canvas>
     </div>`;
 
-  chartDataStore[canvasId] = { closes, ohlc, isUp, symbol, name, chartType:'line', interval:'1d', range:'3mo' };
+  chartDataStore[canvasId] = { closes, ohlc, isUp, fmtPrice, symbol, name, chartType:'line', interval:'1d', range:'3mo' };
   drawChart(canvasId, 'line');
 }
 
@@ -760,10 +646,10 @@ function drawChart(canvasId, type) {
   const ctx = document.getElementById(canvasId);
   if (!ctx) return;
   const store = chartDataStore[canvasId] || {};
-  const { closes, ohlc, isUp, interval } = store;
+  const { closes, ohlc, isUp, interval, fmtPrice } = store;
   if (!closes) return;
-  const upColor = '#30d158';
-  const downColor = '#ff453a';
+  const upColor = cssVar('--up');
+  const downColor = cssVar('--down');
   if (chartInstances[canvasId]) chartInstances[canvasId].destroy();
 
   let timeUnit = 'day';
@@ -810,12 +696,15 @@ function drawChart(canvasId, type) {
           pointRadius: 0,
           tension: 0.3,
           fill: true,
-          backgroundColor: isUp ? 'rgba(48,209,88,0.1)' : 'rgba(255,69,58,0.1)',
+          backgroundColor: isUp ? 'rgba(229,56,59,0.10)' : 'rgba(47,111,237,0.10)',
         }]
       },
       options: {
         responsive: true, maintainAspectRatio: false,
-        plugins: { legend:{display:false}, tooltip:{enabled:false} },
+        interaction: { mode:'index', intersect:false },
+        plugins: { legend:{display:false}, tooltip:{ displayColors:false, callbacks:{
+          title: c => { const d = ohlc[c[0].dataIndex]; if (!d) return ''; const intraday = /m$/.test(interval) ; return new Date(d.x).toLocaleString('ko-KR', intraday ? { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' } : { year:'numeric', month:'numeric', day:'numeric' }); },
+          label: c => fmtPrice(c.raw) } } },
         scales: { x:{display:false}, y:{display:false} },
         animation: { duration:300 }
       }
@@ -858,7 +747,7 @@ async function switchInterval(canvasId, interval, range) {
     const row = document.getElementById(`ivrow-${canvasId}`);
     if (row) {
       const msg = document.createElement('div');
-      msg.style.cssText = 'font-size:.68rem;color:var(--red);padding:2px 2px;';
+      msg.className = 'chart-hint';
       msg.textContent = '⚠️ 해당 기간 데이터를 불러올 수 없습니다';
       row.after(msg);
       setTimeout(() => msg.remove(), 2500);
@@ -870,6 +759,7 @@ async function switchInterval(canvasId, interval, range) {
 function removeChart(symbol) {
   delete activeCharts[symbol];
   updateWarn();
+  renderQuickBtns();
   const id = `card-${symbol.replace(/[^a-zA-Z0-9]/g,'_')}`;
   const el = document.getElementById(id);
   if (el) el.remove();
@@ -880,66 +770,22 @@ function removeChart(symbol) {
 
   const grid = document.getElementById('chart-grid');
   if (!grid.children.length) {
-    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">📊</div><p>위에서 종목을 선택하면<br>차트가 여기에 표시됩니다</p></div>';
+    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">📊</div><p>아래에서 종목을 누르면<br>차트가 여기에 표시됩니다</p></div>';
   }
 }
 
-/* Yahoo Finance API - 다중 프록시 시도 */
-const PROXIES = [
-  target => `https://corsproxy.io/?${encodeURIComponent(target)}`,
-  target => `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`,
-  target => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(target)}`,
-];
-
+/* Yahoo Finance 조회 (중계 처리는 gguldanji.js의 fetchYahoo) */
 async function fetchStock(symbol, interval = '1d', range = '3mo') {
-  // 단기 인터벌은 range 대신 period1/period2 타임스탬프 사용 (Yahoo Finance 제한 우회)
-  let params;
-  const now = Math.floor(Date.now() / 1000);
-  if (interval === '1m') {
-    params = `interval=1m&period1=${now - 86400}&period2=${now}`;
-  } else if (interval === '5m') {
-    params = `interval=5m&period1=${now - 172800}&period2=${now}`;
-  } else if (interval === '60m') {
-    params = `interval=60m&period1=${now - 604800}&period2=${now}`;
-  } else {
-    params = `interval=${interval}&range=${range}`;
-  }
-  const target = `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?${params}&includePrePost=false`;
-  let lastErr;
-  for (const makeUrl of PROXIES) {
-    try {
-      const res = await fetch(makeUrl(target), {signal: AbortSignal.timeout(12000)});
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const json = await res.json();
-      if (!json.chart || !json.chart.result || !json.chart.result[0]) throw new Error('no data');
-      const meta = json.chart.result[0].meta;
-      const quotes = json.chart.result[0].indicators.quote[0];
-      const timestamps = json.chart.result[0].timestamp || [];
-      const closes = (quotes.close || []).filter(v => v != null);
-      if (!closes.length) throw new Error('empty closes');
-      const ohlc = timestamps.map((t, i) => {
-        const c = quotes.close?.[i];
-        if (c == null) return null;
-        return {
-          x: t * 1000,
-          o: quotes.open?.[i] ?? c,
-          h: quotes.high?.[i] ?? c,
-          l: quotes.low?.[i] ?? c,
-          c,
-        };
-      }).filter(d => d !== null && d.o != null && d.h != null && d.l != null);
-      return {
-        price: meta.regularMarketPrice,
-        prevClose: meta.chartPreviousClose,
-        closes,
-        ohlc,
-        currency: meta.currency,
-      };
-    } catch(e) {
-      lastErr = e;
-    }
-  }
-  throw lastErr;
+  const result = await fetchYahoo(symbol, `interval=${interval}&range=${range}&includePrePost=false`, 50000);
+  const q = result.indicators.quote[0];
+  const ohlc = result.timestamp.map((t, i) => {
+    const c = q.close?.[i];
+    if (c == null) return null;
+    return { x: t * 1000, o: q.open?.[i] ?? c, h: q.high?.[i] ?? c, l: q.low?.[i] ?? c, c };
+  }).filter(Boolean);
+  if (!ohlc.length) throw new Error('empty closes');
+  const daily = dailyQuote(result);
+  return { price: daily.price, prevClose: daily.prev, closes: ohlc.map(d => d.c), ohlc, currency: result.meta.currency };
 }
 
 /* 자동 갱신 */
@@ -953,6 +799,7 @@ function startRefreshTimer() {
   updateRefreshStatus();
   refreshTimer = setInterval(() => {
     countdown--;
+    if (document.hidden) return;
     if (countdown <= 0) {
       refreshAllCharts();
       countdown = REFRESH_SEC;
@@ -976,13 +823,14 @@ async function refreshAllCharts() {
   if (el) el.textContent = '갱신 중...';
   await Promise.allSettled(symbols.map(async symbol => {
     const canvasId = `canvas-${symbol.replace(/[^a-zA-Z0-9]/g,'_')}`;
-    const store = chartDataStore[canvasId];
-    const nameEl = document.querySelector(`#card-${symbol.replace(/[^a-zA-Z0-9]/g,'_')} .chart-name`);
-    const name = nameEl ? nameEl.textContent : symbol;
+    const { interval, range, chartType, name } = chartDataStore[canvasId] || {};
     try {
-      const data = await fetchStock(symbol, store?.interval || '1d', store?.range || '3mo');
+      const data = await fetchStock(symbol);
       const cardEl = document.getElementById(`card-${symbol.replace(/[^a-zA-Z0-9]/g,'_')}`);
-      if (cardEl) renderChartCard(cardEl, symbol, name, data);
+      if (!cardEl) return;
+      renderChartCard(cardEl, symbol, name || findStock(symbol)?.name || symbol, data);
+      if (chartType === 'candlestick') switchChartType(canvasId, chartType);
+      if (interval && interval !== '1d') await switchInterval(canvasId, interval, range);
     } catch(e) {}
   }));
   countdown = REFRESH_SEC;
@@ -1000,7 +848,7 @@ async function calcWhatIf() {
   const resultEl = document.getElementById('wi-result');
   const btn = document.getElementById('wi-btn');
 
-  if (!custom) { alert('종목명 또는 티커를 입력해주세요. (예: 애플, AAPL, 삼성전자)'); return; }
+  if (!custom) { toast('종목명 또는 티커를 입력해주세요. (예: 애플, AAPL, 삼성전자)'); return; }
   const allStocks = [...STOCKS.us, ...STOCKS.kr, ...STOCKS.idx, ...STOCKS.div];
   const q = custom.trim().toLowerCase();
   const matched = allStocks.find(s =>
@@ -1013,7 +861,7 @@ async function calcWhatIf() {
 
   btn.disabled = true;
   resultEl.style.display = 'block';
-  resultEl.innerHTML = `<div class="spinner" style="margin:0 auto 8px"></div><p style="font-size:.85rem;color:var(--text-faint)">${name} 과거 데이터 불러오는 중...</p>`;
+  resultEl.innerHTML = `<div class="spinner" ></div><p style="font-size:.85rem;color:var(--text-faint)">${name} 과거 데이터 불러오는 중...</p>`;
 
   try {
     const data = await fetchHistorical(symbol, year);
@@ -1028,12 +876,12 @@ function renderWhatIfResult(el, name, year, { pastPrice, currentPrice, currency 
   const pct = ((currentPrice - pastPrice) / pastPrice) * 100;
   const isUp = pct >= 0;
   const sign = isUp ? '+' : '';
-  const clr = isUp ? 'var(--green)' : 'var(--red)';
+  const clr = isUp ? 'var(--up)' : 'var(--down)';
   const emoji = pct > 5000 ? '🚀🚀🚀' : pct > 1000 ? '🚀🚀' : pct > 200 ? '🎉🎉' : pct > 0 ? '📈' : '😢';
   const isKRW = currency === 'KRW';
   const fmt = n => isKRW
     ? Math.round(n).toLocaleString('ko-KR') + '원'
-    : '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    : (n < 0 ? '-$' : '$') + Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
   const gain1 = currentPrice - pastPrice;
 
@@ -1052,46 +900,18 @@ function renderWhatIfResult(el, name, year, { pastPrice, currentPrice, currency 
 }
 
 async function fetchHistorical(symbol, year) {
-  const target = `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=1mo&range=max`;
-  let lastErr;
-  for (const makeUrl of PROXIES) {
-    try {
-      const res = await fetch(makeUrl(target), { signal: AbortSignal.timeout(15000) });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const json = await res.json();
-      const result = json.chart?.result?.[0];
-      if (!result) throw new Error('no data');
-
-      const timestamps = result.timestamp;
-      const closes = result.indicators.quote[0].close;
-      const currency = result.meta.currency;
-      const currentPrice = result.meta.regularMarketPrice;
-
-      let pastPrice = null;
-      for (let i = 0; i < timestamps.length; i++) {
-        const d = new Date(timestamps[i] * 1000);
-        if (d.getFullYear() === year && closes[i] != null) {
-          pastPrice = closes[i];
-          break;
-        }
-      }
-      if (!pastPrice) throw new Error('year not found');
-      return { pastPrice, currentPrice, currency };
-    } catch(e) { lastErr = e; }
-  }
-  throw lastErr;
+  const result = await fetchYahoo(symbol, 'interval=1mo&range=max', 3600000);
+  const closes = result.indicators.quote[0].close;
+  const i = result.timestamp.findIndex((t, k) => new Date(t * 1000).getFullYear() === year && closes[k] != null);
+  if (i < 0) throw new Error('year not found');
+  return { pastPrice: closes[i], currentPrice: result.meta.regularMarketPrice, currency: result.meta.currency };
 }
 
 /* 초기 렌더 */
-renderQuickBtns();
+renderIndexes();
+addChart('005930.KS', '삼성전자');
 startRefreshTimer();
+document.addEventListener('themechange', () => Object.entries(chartDataStore).forEach(([id, d]) => drawChart(id, d.chartType)));
 </script>
-<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;text-align:center;">
-    <ins class="kakao_ad_area" style="display:none;"
-    data-ad-unit="DAN-vn1s10pEMwFZb1iA"
-    data-ad-width="320"
-    data-ad-height="50"></ins>
-    <script type="text/javascript" src="//t1.kakaocdn.net/kas/static/ba.min.js" async></script>
-  </div>
 </body>
 </html>

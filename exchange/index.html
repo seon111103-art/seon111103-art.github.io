@@ -1,417 +1,42 @@
-﻿<!DOCTYPE html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-app="exchange">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>해외여행 환전 계산기 | 실시간 전세계 환율</title>
   <meta name="description" content="실시간 환율 기준 전세계 통화 환전 계산기. 미국, 일본, 유럽, 동남아 등 주요 여행지 환율을 한 번에 확인하세요." />
   <meta name="google-adsense-account" content="ca-pub-5695400087151759">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5695400087151759" crossorigin="anonymous"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    /* ── 라이트 (미니멀 화이트) ── */
-    :root {
-      --bg-page:    #f5f5f7;
-      --bg-card:    #ffffff;
-      --bg-input:   #f5f5f7;
-      --border:     #d2d2d7;
-      --border-focus:#0066cc;
-      --accent:     #0066cc;
-      --accent2:    #34c759;
-      --text-main:  #1d1d1f;
-      --text-sub:   #6e6e73;
-      --text-faint: #aeaeb2;
-      --allowed:    #34c759;
-      --banned:     #ff3b30;
-      --info:       #0066cc;
-      --shadow:     0 1px 3px rgba(0,0,0,0.08);
-    }
-
-    /* ── 다크 (미니멀 블랙) ── */
-    body.dark {
-      --bg-page:    #000000;
-      --bg-card:    #1c1c1e;
-      --bg-input:   #2c2c2e;
-      --border:     #38383a;
-      --border-focus:#0a84ff;
-      --accent:     #0a84ff;
-      --accent2:    #30d158;
-      --text-main:  #f5f5f7;
-      --text-sub:   #98989d;
-      --text-faint: #48484a;
-      --allowed:    #30d158;
-      --banned:     #ff453a;
-      --info:       #0a84ff;
-      --shadow:     0 1px 6px rgba(0,0,0,0.4);
-    }
-
-    body {
-      font-family: -apple-system, 'Pretendard', 'Noto Sans KR', sans-serif;
-      background: var(--bg-page);
-      color: var(--text-main);
-      line-height: 1.5;
-      transition: background 0.25s, color 0.25s;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ── 헤더 ── */
-    header {
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border);
-      padding: 56px 24px 24px;
-      position: relative;
-      text-align: center;
-    }
-    header h1 {
-      font-size: 1.7rem; font-weight: 700;
-      color: var(--text-main); letter-spacing: -0.5px;
-      margin-bottom: 4px;
-    }
-    header p { font-size: 0.9rem; color: var(--text-sub); }
-
-    /* ── 다크모드 토글 (우측 상단 pill 버튼) ── */
-
-    .page-mascot { width:90px; height:90px; object-fit:contain; margin-bottom:6px; filter:drop-shadow(0 3px 8px rgba(0,0,0,0.15)); animation:mascot-bounce 2.5s ease-in-out infinite; display:block; margin-left:auto; margin-right:auto; }
-    @keyframes mascot-bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-    .theme-toggle {
-      position: fixed; top: 20px; right: 20px; z-index: 10000;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 6px 14px;
-      cursor: pointer;
-      color: var(--text-sub);
-      font-size: 0.82rem; font-weight: 600;
-      display: flex; align-items: center; gap: 5px;
-      transition: all 0.2s;
-    }
-    .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
-
-    .live-badge {
-      display: inline-flex; align-items: center; gap: 5px;
-      border: 1px solid var(--border);
-      border-radius: 20px; padding: 3px 12px;
-      font-size: 0.78rem; font-weight: 600;
-      color: var(--text-sub); margin-top: 10px;
-    }
-    .live-dot {
-      width: 7px; height: 7px;
-      background: var(--allowed); border-radius: 50%;
-      animation: blink 1.4s infinite;
-    }
-    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
-
-    /* ── 레이아웃 ── */
-    main { max-width: 860px; margin: 0 auto; padding: 32px 16px; }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px 28px;
-      margin-bottom: 20px;
-      box-shadow: var(--shadow);
-      transition: background 0.25s, border-color 0.25s;
-    }
-    .card-title {
-      font-size: 1.05rem; font-weight: 700;
-      color: var(--text-main); margin-bottom: 20px;
-      letter-spacing: -0.3px;
-    }
-    .card-subtitle {
-      font-size: 0.83rem; color: var(--text-sub);
-      margin-bottom: 20px; margin-top: -12px;
-    }
-
-    /* ── 환전 입력 ── */
-    .exchange-row {
-      display: flex; align-items: stretch; gap: 12px;
-      margin-bottom: 16px; flex-wrap: wrap;
-    }
-    .exchange-box {
-      flex: 1; min-width: 200px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      transition: border-color 0.2s, background 0.25s;
-    }
-    .exchange-box:focus-within { border-color: var(--border-focus); }
-    .exchange-box label {
-      font-size: 0.75rem; font-weight: 600;
-      color: var(--text-sub); display: block; margin-bottom: 8px;
-      text-transform: uppercase; letter-spacing: 0.5px;
-    }
-    .exchange-box .input-row { display: flex; gap: 8px; align-items: center; }
-    .exchange-box input {
-      flex: 1; border: none; background: transparent;
-      font-size: 1.6rem; font-weight: 600;
-      color: var(--text-main); outline: none; min-width: 0;
-      letter-spacing: -0.5px;
-    }
-    .exchange-box input::placeholder { color: var(--text-faint); }
-    .exchange-box select {
-      border: 1px solid var(--border); border-radius: 8px;
-      padding: 6px 8px; font-size: 0.85rem; font-weight: 600;
-      color: var(--text-main); background: var(--bg-card);
-      cursor: pointer; outline: none;
-      transition: background 0.25s, color 0.25s;
-    }
-
-    .swap-btn {
-      background: var(--bg-input); color: var(--text-sub);
-      border: 1px solid var(--border); border-radius: 50%;
-      width: 40px; height: 40px; align-self: center;
-      font-size: 1rem; cursor: pointer; flex-shrink: 0;
-      transition: all 0.25s;
-    }
-    .swap-btn:hover { border-color: var(--accent); color: var(--accent); transform: rotate(180deg); }
-
-    .calc-btn {
-      width: 100%; padding: 14px;
-      background: var(--accent); color: #fff;
-      border: none; border-radius: 12px;
-      font-size: 0.95rem; font-weight: 700;
-      cursor: pointer; letter-spacing: 0.2px;
-      transition: opacity 0.2s;
-    }
-    .calc-btn:hover { opacity: 0.85; }
-
-    .result-main {
-      border: 1px solid var(--border);
-      border-radius: 12px; padding: 20px 24px;
-      margin-top: 14px; text-align: center; display: none;
-      transition: background 0.25s;
-    }
-    .result-main.show { display: block; }
-    .result-main .result-amount {
-      font-size: 2.4rem; font-weight: 700;
-      color: var(--text-main); letter-spacing: -1px; margin-bottom: 4px;
-    }
-    .result-main .result-rate { font-size: 0.88rem; color: var(--text-sub); }
-    .result-main .result-updated { font-size: 0.75rem; color: var(--text-faint); margin-top: 4px; }
-
-    /* ── 환율 그리드 ── */
-    .quick-input-row {
-      display: flex; gap: 10px; margin-bottom: 18px;
-      align-items: center; flex-wrap: wrap;
-    }
-    .quick-input-row input {
-      flex: 1; min-width: 140px;
-      padding: 10px 14px;
-      border: 1px solid var(--border); border-radius: 10px;
-      font-size: 0.95rem; font-weight: 600;
-      color: var(--text-main); background: var(--bg-input); outline: none;
-      transition: border-color 0.2s, background 0.25s;
-    }
-    .quick-input-row input:focus { border-color: var(--border-focus); }
-    .quick-input-row button {
-      padding: 10px 20px;
-      background: var(--accent); color: #fff;
-      border: none; border-radius: 10px;
-      font-size: 0.88rem; font-weight: 700; cursor: pointer;
-      transition: opacity 0.2s;
-    }
-    .quick-input-row button:hover { opacity: 0.85; }
-
-    .country-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-    .country-card {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 12px; padding: 16px 14px;
-      text-align: center; transition: all 0.2s;
-    }
-    .country-card:hover { border-color: var(--accent); background: var(--bg-card); }
-    .country-card .flag { font-size: 1.8rem; margin-bottom: 6px; }
-    .country-card .country-name { font-size: 0.9rem; font-weight: 700; color: var(--text-main); margin-bottom: 5px; }
-    .country-card .converted { font-size: 1rem; font-weight: 700; color: var(--accent); margin-bottom: 3px; }
-    .country-card .currency-code { font-size: 0.72rem; color: var(--text-faint); }
-    .country-card .rate-info { font-size: 0.7rem; color: var(--text-faint); margin-top: 2px; }
-    .loading-text { color: var(--text-faint); font-size: 0.82rem; }
-
-    /* ── 환전 꿀팁 ── */
-    .tip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    .tip-card {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px 16px;
-      border-left: 3px solid var(--accent2);
-      transition: background 0.25s;
-    }
-    .tip-card .tip-title { font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
-    .tip-card .tip-desc { font-size: 0.8rem; color: var(--text-sub); line-height: 1.5; }
-
-    /* ── 규정 카드 ── */
-    .reg-block { margin-bottom: 24px; }
-    .reg-title {
-      font-size: 0.88rem; font-weight: 700;
-      color: var(--text-sub); margin-bottom: 10px;
-      padding-bottom: 8px; border-bottom: 1px solid var(--border);
-      text-transform: uppercase; letter-spacing: 0.5px;
-    }
-    .reg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
-    .reg-card {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px 16px;
-      border-left: 3px solid var(--border);
-      transition: background 0.25s;
-    }
-    .reg-card.allowed { border-left-color: var(--allowed); }
-    .reg-card.banned  { border-left-color: var(--banned); }
-    .reg-card.info    { border-left-color: var(--info); }
-    .reg-icon { font-size: 1.3rem; margin-bottom: 6px; }
-    .reg-name { font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-bottom: 3px; }
-    .reg-rule { font-size: 0.82rem; color: var(--text-sub); margin-bottom: 3px; }
-    .reg-detail { font-size: 0.76rem; color: var(--text-faint); line-height: 1.5; }
-
-    /* ── 규정 수정 버튼 / 배지 ── */
-    .reg-edit-btn {
-      background: transparent; color: var(--accent);
-      border: 1px solid var(--accent); border-radius: 20px;
-      padding: 5px 14px; font-size: 0.82rem; font-weight: 600;
-      cursor: pointer; white-space: nowrap; transition: all 0.2s;
-    }
-    .reg-edit-btn:hover { background: var(--accent); color: #fff; }
-    .update-badge {
-      display: inline-block;
-      background: var(--bg-input); border: 1px solid var(--border);
-      border-radius: 20px; padding: 3px 10px;
-      font-size: 0.76rem; color: var(--text-faint); white-space: nowrap;
-    }
-
-    /* ── 모달 ── */
-    .modal-overlay {
-      position: fixed; inset: 0;
-      background: rgba(0,0,0,0.45);
-      z-index: 1000;
-      display: flex; align-items: center; justify-content: center;
-      padding: 16px;
-    }
-    .modal-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      width: 100%; max-width: 580px;
-      max-height: 85vh;
-      display: flex; flex-direction: column;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
-    }
-    .modal-header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 18px 22px 14px;
-      border-bottom: 1px solid var(--border);
-      font-size: 1rem; font-weight: 700; color: var(--text-main);
-    }
-    .modal-close {
-      background: var(--bg-input); border: 1px solid var(--border);
-      width: 28px; height: 28px; border-radius: 50%;
-      cursor: pointer; color: var(--text-sub); font-size: 0.85rem;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .modal-close:hover { color: var(--text-main); }
-    .modal-body { overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; }
-    .modal-field label {
-      display: block; font-size: 0.75rem; font-weight: 700;
-      color: var(--text-sub); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px;
-    }
-    .modal-field input[type="date"],
-    .modal-field input[type="text"],
-    .modal-field textarea {
-      width: 100%; padding: 8px 12px;
-      border: 1px solid var(--border); border-radius: 8px;
-      font-size: 0.88rem; color: var(--text-main); background: var(--bg-input); outline: none;
-      transition: border-color 0.2s;
-    }
-    .modal-field input:focus, .modal-field textarea:focus { border-color: var(--border-focus); }
-    .modal-field textarea { resize: vertical; min-height: 52px; }
-    .edit-item {
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
-    }
-    .edit-item-header {
-      font-size: 0.83rem; font-weight: 700; color: var(--text-sub);
-      margin-bottom: 2px;
-    }
-    .edit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .modal-footer {
-      padding: 14px 22px; border-top: 1px solid var(--border);
-      display: flex; gap: 8px; flex-wrap: wrap;
-    }
-    .modal-save {
-      flex: 1; padding: 11px;
-      background: var(--accent); color: #fff;
-      border: none; border-radius: 10px;
-      font-size: 0.9rem; font-weight: 700; cursor: pointer;
-      transition: opacity 0.2s;
-    }
-    .modal-save:hover { opacity: 0.85; }
-    .modal-reset {
-      padding: 11px 16px;
-      background: transparent; color: var(--text-sub);
-      border: 1px solid var(--border); border-radius: 10px;
-      font-size: 0.83rem; font-weight: 600; cursor: pointer;
-      transition: all 0.2s;
-    }
-    .modal-reset:hover { border-color: var(--banned); color: var(--banned); }
-
-    footer {
-      text-align: center; padding: 28px 20px;
-      font-size: 0.78rem; color: var(--text-faint);
-      border-top: 1px solid var(--border);
-    }
-
-    .guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
-    .guide-item { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-    .guide-item h3 { font-size: 0.88rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
-    .guide-item p { font-size: 0.82rem; color: var(--text-sub); line-height: 1.6; }
-    .tip-box { background: var(--bg-input); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; padding: 16px 18px; }
-    .tip-box strong { font-size: 0.88rem; color: var(--text-main); display: block; margin-bottom: 8px; }
-    .tip-box ul { padding-left: 16px; }
-    .tip-box li { font-size: 0.82rem; color: var(--text-sub); line-height: 1.7; }
-
-    @media (max-width: 600px) {
-      .guide-grid { grid-template-columns: 1fr; }
-      header h1 { font-size: 1.3rem; }
-      .card { padding: 16px 14px; }
-      .exchange-row { flex-direction: column; }
-      .swap-btn { transform: rotate(90deg); align-self: center; }
-      .swap-btn:hover { transform: rotate(270deg); }
-      .exchange-box { padding: 12px 14px; overflow: hidden; }
-      .exchange-box .input-row { flex-wrap: wrap; gap: 6px; }
-      .exchange-box input { font-size: 1.1rem; min-width: 0; width: 100%; flex: 1 1 60%; }
-      .exchange-box select { flex-shrink: 0; font-size: 0.8rem; padding: 5px 6px; max-width: 110px; }
-      .result-main .result-amount { font-size: 1.5rem; }
-  
-    .page-mascot { width:90px; height:90px; object-fit:contain; margin-bottom:6px; filter:drop-shadow(0 3px 8px rgba(0,0,0,0.15)); animation:mascot-bounce 2.5s ease-in-out infinite; display:block; margin-left:auto; margin-right:auto; }
-    @keyframes mascot-bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-    .theme-toggle { top: 14px; right: 12px; padding: 5px 10px; font-size: 0.76rem; }
-    }
-  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="/gguldanji.css?v=1" />
+  <script src="/gguldanji.js?v=1"></script>
 </head>
 <body>
 
-<header>
-  <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn">
-    <span class="icon">🌙</span><span id="theme-label">다크</span>
-  </button>
-  <img class="page-mascot" src="character.png" alt="환전 캐릭터" />
-  <h1>✈️ 해외여행 환전 계산기</h1>
-  <p>실시간 환율 기준으로 전세계 통화를 계산해드립니다</p>
-  <div class="live-badge"><span class="live-dot"></span>실시간 환율 연동</div>
+<header class="g-hdr">
+  <div class="hdr-inner">
+    <div class="hdr-row">
+      <a class="icon-btn" href="/" aria-label="꿀단지 홈으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></a><a class="hdr-brand" href="/">꿀단지</a>
+      <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="다크 모드 전환"></button>
+    </div>
+    <div class="hdr-main">
+      <div class="hdr-text"><h1>환전 계산기</h1><p>18개 통화를 원하는 금액으로 바로 계산</p><div class="live-badge"><span class="live-dot"></span>최신 환율 연동</div></div>
+      <img class="page-mascot" src="char.webp" alt="" />
+    </div>
+  </div>
+  <svg class="header-wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,28 C360,48 1080,8 1440,28 L1440,48 L0,48 Z"/></svg>
 </header>
 
 <main>
 
   <!-- 메인 환전 계산기 -->
   <section class="card">
-    <div class="card-title">💱 환전 계산기</div>
+    <div class="card-title">환전 계산기</div>
     <div class="exchange-row">
       <div class="exchange-box">
         <label>보내는 금액</label>
         <div class="input-row">
-          <input type="text" id="from-amount" value="100,000" oninput="fmtInput(this)" inputmode="numeric" />
+          <input type="text" id="from-amount" value="100,000" aria-label="보내는 금액" oninput="fmtInput(this);calculate()" inputmode="numeric" />
           <select id="from-currency" onchange="onCurrencyChange()">
             <option value="KRW">🇰🇷 KRW</option>
             <option value="USD">🇺🇸 USD</option>
@@ -440,7 +65,7 @@
       <div class="exchange-box">
         <label>받는 금액</label>
         <div class="input-row">
-          <input type="number" id="to-amount" placeholder="0" readonly style="color:#888;" />
+          <input type="text" id="to-amount" placeholder="0" readonly aria-label="받는 금액" />
           <select id="to-currency" onchange="onCurrencyChange()">
             <option value="USD">🇺🇸 USD</option>
             <option value="JPY">🇯🇵 JPY</option>
@@ -465,7 +90,7 @@
       </div>
     </div>
 
-    <button class="calc-btn" onclick="calculate()">환전 계산하기</button>
+    <div class="chip-row" id="amount-chips"></div>
 
     <div class="result-main" id="main-result">
       <div class="result-amount" id="result-amount">-</div>
@@ -476,14 +101,14 @@
 
   <!-- 여행지별 빠른 환율 -->
   <section class="card">
-    <div class="card-title">🌍 주요 여행지 환율 한눈에 보기</div>
-    <p class="card-subtitle">원화(KRW) 기준으로 주요 국가 통화를 한 번에 확인하세요</p>
-    <div id="fallback-notice" style="display:none; background:#fff8e1; border:1px solid #ffe082; border-radius:10px; padding:10px 16px; margin-bottom:16px; font-size:0.83rem; color:#7a5c00;">
+    <div class="card-title">주요 여행지 환율 한눈에 보기</div>
+    <p class="card-subtitle">나라를 누르면 위 계산기에 바로 적용돼요</p>
+    <div class="notice" id="fallback-notice" style="display:none;">
       ⚠️ 실시간 환율 조회에 실패했습니다. 2025년 4월 기준 근사 환율을 표시합니다. 정확한 환율은 은행에서 확인하세요.
     </div>
     <div class="quick-input-row">
-      <input type="text" id="krw-input" value="100,000" placeholder="원화 금액 입력" oninput="fmtInput(this)" inputmode="numeric" />
-      <button onclick="updateAllRates()">전체 업데이트</button>
+      <input type="text" id="krw-input" value="100,000" placeholder="원화 금액 입력" aria-label="원화 금액" oninput="fmtInput(this);paintRates()" inputmode="numeric" />
+      <button onclick="updateAllRates()">새로고침</button>
     </div>
     <div class="country-grid" id="country-grid">
       <!-- JS로 렌더링 -->
@@ -492,7 +117,7 @@
 
   <!-- 환전 꿀팁 -->
   <section class="card">
-    <div class="card-title">💡 해외 환전 꿀팁</div>
+    <div class="card-title">해외 환전 꿀팁</div>
     <div class="tip-grid">
       <div class="tip-card">
         <div class="tip-title">🏦 은행 우대환율 활용</div>
@@ -524,7 +149,7 @@
   <!-- 여행 규정 -->
   <section class="card" style="text-align:left;" id="reg-section">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
-      <span class="card-title" style="display:block;">🧳 해외여행 필수 규정 안내</span>
+      <span class="card-title">해외여행 필수 규정 안내</span>
       <button class="reg-edit-btn" onclick="openEditModal()">✏️ 규정 수정</button>
     </div>
     <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
@@ -560,41 +185,33 @@
 
 
   <!-- 여행 준비물 추천 -->
-  <section class="card" style="margin-bottom:20px; text-align:center;">
-    <div class="card-title" style="font-size:1.05rem;font-weight:700;margin-bottom:4px;">🛒 해외여행 준비물 추천</div>
-    <p style="font-size:0.82rem;color:var(--text-sub);margin-bottom:20px;">여행 전 꼭 필요한 아이템을 쿠팡에서 최저가로 준비하세요</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px;">
-      <a href="https://link.coupang.com/a/eotucd" target="_blank" rel="noopener"
-         style="border:1px solid var(--border);border-radius:12px;padding:16px 10px;text-decoration:none;color:var(--text-main);background:var(--bg-input);display:flex;flex-direction:column;align-items:center;gap:6px;transition:all 0.2s;"
-         onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
-        <span style="font-size:1.8rem;">🧳</span>
-        <span style="font-size:0.85rem;font-weight:700;">여행용 캐리어</span>
-        <span style="font-size:0.75rem;color:var(--text-sub);">가성비 추천</span>
-        <span style="background:#ff3b30;color:#fff;font-size:0.68rem;padding:2px 8px;border-radius:10px;font-weight:600;">쿠팡 최저가</span>
+  <section class="card">
+    <div class="card-title">해외여행 준비물 추천</div>
+    <p class="card-subtitle">여행 전 꼭 필요한 아이템을 쿠팡에서 최저가로 준비하세요</p>
+    <div class="coupang-grid">
+      <a class="coupang-card" href="https://link.coupang.com/a/eotucd" target="_blank" rel="noopener">
+        <span class="c-ico">🧳</span>
+        <span class="c-name">여행용 캐리어</span>
+        <span class="c-desc">가성비 추천</span>
+        <span class="c-badge">쿠팡 최저가</span>
       </a>
-      <a href="https://link.coupang.com/a/eotu2d" target="_blank" rel="noopener"
-         style="border:1px solid var(--border);border-radius:12px;padding:16px 10px;text-decoration:none;color:var(--text-main);background:var(--bg-input);display:flex;flex-direction:column;align-items:center;gap:6px;transition:all 0.2s;"
-         onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
-        <span style="font-size:1.8rem;">👜</span>
-        <span style="font-size:0.85rem;font-weight:700;">여권 지갑</span>
-        <span style="font-size:0.75rem;color:var(--text-sub);">여행 필수템</span>
-        <span style="background:#ff3b30;color:#fff;font-size:0.68rem;padding:2px 8px;border-radius:10px;font-weight:600;">쿠팡 최저가</span>
+      <a class="coupang-card" href="https://link.coupang.com/a/eotu2d" target="_blank" rel="noopener">
+        <span class="c-ico">👜</span>
+        <span class="c-name">여권 지갑</span>
+        <span class="c-desc">여행 필수템</span>
+        <span class="c-badge">쿠팡 최저가</span>
       </a>
-      <a href="https://link.coupang.com/a/eotvLt" target="_blank" rel="noopener"
-         style="border:1px solid var(--border);border-radius:12px;padding:16px 10px;text-decoration:none;color:var(--text-main);background:var(--bg-input);display:flex;flex-direction:column;align-items:center;gap:6px;transition:all 0.2s;"
-         onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
-        <span style="font-size:1.8rem;">🎒</span>
-        <span style="font-size:0.85rem;font-weight:700;">여행 파우치</span>
-        <span style="font-size:0.75rem;color:var(--text-sub);">정리 수납 필수</span>
-        <span style="background:#ff3b30;color:#fff;font-size:0.68rem;padding:2px 8px;border-radius:10px;font-weight:600;">쿠팡 최저가</span>
+      <a class="coupang-card" href="https://link.coupang.com/a/eotvLt" target="_blank" rel="noopener">
+        <span class="c-ico">🎒</span>
+        <span class="c-name">여행 파우치</span>
+        <span class="c-desc">정리 수납 필수</span>
+        <span class="c-badge">쿠팡 최저가</span>
       </a>
-      <a href="https://link.coupang.com/a/eotwVD" target="_blank" rel="noopener"
-         style="border:1px solid var(--border);border-radius:12px;padding:16px 10px;text-decoration:none;color:var(--text-main);background:var(--bg-input);display:flex;flex-direction:column;align-items:center;gap:6px;transition:all 0.2s;"
-         onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
-        <span style="font-size:1.8rem;">💳</span>
-        <span style="font-size:0.85rem;font-weight:700;">넥 파우치</span>
-        <span style="font-size:0.75rem;color:var(--text-sub);">도난 방지 필수</span>
-        <span style="background:#ff3b30;color:#fff;font-size:0.68rem;padding:2px 8px;border-radius:10px;font-weight:600;">쿠팡 최저가</span>
+      <a class="coupang-card" href="https://link.coupang.com/a/eotwVD" target="_blank" rel="noopener">
+        <span class="c-ico">💳</span>
+        <span class="c-name">넥 파우치</span>
+        <span class="c-desc">도난 방지 필수</span>
+        <span class="c-badge">쿠팡 최저가</span>
       </a>
     </div>
     <p style="font-size:0.72rem;color:var(--text-faint);">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
@@ -602,8 +219,8 @@
 
   <!-- 환전 완벽 가이드 -->
   <section class="card" id="guide" style="margin-bottom:20px;">
-    <h2 style="font-size:1.05rem;font-weight:700;margin-bottom:4px;">📖 환전 완벽 가이드</h2>
-    <p style="font-size:0.82rem;color:var(--text-sub);margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border);">해외여행 전 꼭 알아야 할 환전 상식과 절약 팁</p>
+    <h2 class="card-title">환전 완벽 가이드</h2>
+    <p class="card-subtitle">해외여행 전 꼭 알아야 할 환전 상식과 절약 팁</p>
 
     <div class="guide-grid">
       <div class="guide-item">
@@ -644,60 +261,56 @@
     </div>
   </section>
 
-  <section style="max-width:860px;margin:0 auto 32px;padding:0 16px;">
-    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:28px 32px;box-shadow:var(--shadow);">
-      <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:16px;color:var(--text-main);">💱 해외여행 환전 계산기 이용 가이드</h2>
-      <p style="font-size:.9rem;line-height:1.8;color:var(--text-sub);margin-bottom:14px;">해외여행을 계획하고 있다면 환전 전에 반드시 실시간 환율을 확인하세요. 본 환전 계산기는 미국 달러(USD), 일본 엔(JPY), 유럽 유로(EUR), 동남아 통화 등 전 세계 주요 통화의 실시간 환율을 제공합니다.</p>
-      <h3 style="font-size:.95rem;font-weight:700;margin-bottom:10px;color:var(--text-main);">✈️ 해외여행 환전 꿀팁</h3>
-      <ul style="font-size:.88rem;line-height:2;color:var(--text-sub);padding-left:20px;">
+  
+</main>
+
+
+
+<div class="folds">
+<h2 class="section-title">알아두면 좋은 정보</h2>
+<details class="fold"><summary>💱 해외여행 환전 계산기 이용 가이드</summary><div class="fold-body"><p>해외여행을 계획하고 있다면 환전 전에 반드시 실시간 환율을 확인하세요. 본 환전 계산기는 미국 달러(USD), 일본 엔(JPY), 유럽 유로(EUR), 동남아 통화 등 전 세계 주요 통화의 실시간 환율을 제공합니다.</p>
+      <h3>✈️ 해외여행 환전 꿀팁</h3>
+      <ul>
         <li>공항 환전소보다 시중 은행이나 환전 전문점이 환율이 유리합니다.</li>
         <li>여행 전 미리 환전하면 환율 우대 혜택을 받을 수 있습니다.</li>
         <li>소액은 현지 ATM 인출이 더 저렴한 경우도 있습니다.</li>
         <li>일본 여행 시 엔화 환율은 100엔 기준으로 확인하세요.</li>
         <li>동남아 여행 시 현지 환전이 유리한 나라도 있으니 미리 확인하세요.</li>
       </ul>
-      <h3 style="font-size:.95rem;font-weight:700;margin:16px 0 10px;color:var(--text-main);">📌 환율 계산기 사용법</h3>
-      <p style="font-size:.88rem;line-height:1.8;color:var(--text-sub);">금액을 입력하고 통화를 선택하면 자동으로 환산 금액이 계산됩니다. 스왑 버튼을 누르면 반대 방향으로도 계산할 수 있어 현지에서 가격 확인 시 유용하게 사용하실 수 있습니다.</p>
-    </div>
-  </section>
-</main>
-
-<section style="max-width:860px;margin:0 auto 40px;padding:0 20px;">
-  <div style="background:#fff;border:1px solid #e0e0e0;border-radius:18px;padding:28px 28px;">
-    <h2 style="font-size:1.05rem;font-weight:700;margin-bottom:16px;color:#222;">💱 환율이란? 완전 정복 가이드</h2>
-    <p style="font-size:.88rem;line-height:1.85;color:#555;margin-bottom:14px;">환율은 한 나라의 통화를 다른 나라 통화로 교환할 때 적용되는 비율입니다. 예를 들어 달러/원 환율이 1,380원이라면 1달러를 사기 위해 1,380원이 필요하다는 의미입니다. 환율은 해외여행, 해외 직구, 외화 투자 모두에 직접적인 영향을 미칩니다.</p>
-    <h3 style="font-size:.95rem;font-weight:700;margin:18px 0 10px;color:#222;">🌍 주요 통화별 환전 꿀팁</h3>
-    <ul style="font-size:.88rem;line-height:2;color:#555;padding-left:20px;margin-bottom:14px;">
+      <h3>📌 환율 계산기 사용법</h3>
+      <p>금액을 입력하고 통화를 선택하면 자동으로 환산 금액이 계산됩니다. 스왑 버튼을 누르면 반대 방향으로도 계산할 수 있어 현지에서 가격 확인 시 유용하게 사용하실 수 있습니다.</p></div></details>
+<details class="fold"><summary>💱 환율이란? 완전 정복 가이드</summary><div class="fold-body"><p>환율은 한 나라의 통화를 다른 나라 통화로 교환할 때 적용되는 비율입니다. 예를 들어 달러/원 환율이 1,380원이라면 1달러를 사기 위해 1,380원이 필요하다는 의미입니다. 환율은 해외여행, 해외 직구, 외화 투자 모두에 직접적인 영향을 미칩니다.</p>
+    <h3>🌍 주요 통화별 환전 꿀팁</h3>
+    <ul>
       <li><strong>미국 달러(USD)</strong>: 인터넷 뱅킹으로 환전 신청 후 공항 수령 시 수수료 최대 90% 절약 가능.</li>
       <li><strong>일본 엔(JPY)</strong>: 엔저 시기를 노려 환전하면 유리. 100엔 기준으로 계산하는 것에 주의.</li>
       <li><strong>유럽 유로(EUR)</strong>: 유로존 19개국 공통 통화. 여행 일정에 맞춰 필요한 금액만 환전 권장.</li>
       <li><strong>태국 바트(THB)</strong>: 공항보다 시내 환전소(슈퍼리치 등)가 훨씬 유리.</li>
       <li><strong>베트남 동(VND)</strong>: 단위가 커서 계산 실수 주의. 현지 ATM 이용도 방법.</li>
     </ul>
-    <h3 style="font-size:.95rem;font-weight:700;margin:18px 0 10px;color:#222;">💡 환전 절약 3가지 방법</h3>
-    <ul style="font-size:.88rem;line-height:2;color:#555;padding-left:20px;margin-bottom:14px;">
+    <h3>💡 환전 절약 3가지 방법</h3>
+    <ul>
       <li><strong>인터넷 뱅킹 환전</strong>: 시중은행 앱에서 환전 신청 시 최대 90% 수수료 우대 적용</li>
       <li><strong>트래블카드</strong>: 트래블월렛·트래블로그·토스 여행카드로 현지 결제 시 수수료 0%</li>
       <li><strong>분산 환전</strong>: 여행 2~3개월 전부터 나눠서 환전해 평균 환율 낮추기</li>
     </ul>
-    <h3 style="font-size:.95rem;font-weight:700;margin:18px 0 10px;color:#222;">❓ 자주 묻는 질문</h3>
-    <div style="display:flex;flex-direction:column;gap:10px;">
-      <div style="background:#f7f7f7;border-radius:10px;padding:12px 14px;">
-        <p style="font-size:.88rem;font-weight:700;color:#222;margin-bottom:4px;">Q. 공항 환전소와 은행 환전, 어디가 더 유리한가요?</p>
-        <p style="font-size:.85rem;color:#555;line-height:1.7;">A. 일반적으로 시중은행 인터넷 환전이 가장 유리합니다. 공항 환전소는 수수료가 높아 최후의 수단으로만 이용하세요. 인터넷으로 신청 후 공항 은행 창구에서 수령하는 방법이 편리하면서도 저렴합니다.</p>
+    <h3>❓ 자주 묻는 질문</h3>
+    <div>
+      <div>
+        <p>Q. 공항 환전소와 은행 환전, 어디가 더 유리한가요?</p>
+        <p>A. 일반적으로 시중은행 인터넷 환전이 가장 유리합니다. 공항 환전소는 수수료가 높아 최후의 수단으로만 이용하세요. 인터넷으로 신청 후 공항 은행 창구에서 수령하는 방법이 편리하면서도 저렴합니다.</p>
       </div>
-      <div style="background:#f7f7f7;border-radius:10px;padding:12px 14px;">
-        <p style="font-size:.88rem;font-weight:700;color:#222;margin-bottom:4px;">Q. 환율이 오르면 여행자에게 불리한가요?</p>
-        <p style="font-size:.85rem;color:#555;line-height:1.7;">A. 네, 원/달러 환율이 오를수록(원화 약세) 같은 달러를 사기 위해 더 많은 원화가 필요합니다. 환율이 낮을 때 미리 환전해두면 여행 비용을 절약할 수 있습니다.</p>
+      <div>
+        <p>Q. 환율이 오르면 여행자에게 불리한가요?</p>
+        <p>A. 네, 원/달러 환율이 오를수록(원화 약세) 같은 달러를 사기 위해 더 많은 원화가 필요합니다. 환율이 낮을 때 미리 환전해두면 여행 비용을 절약할 수 있습니다.</p>
       </div>
-      <div style="background:#f7f7f7;border-radius:10px;padding:12px 14px;">
-        <p style="font-size:.88rem;font-weight:700;color:#222;margin-bottom:4px;">Q. 해외 직구 시 환율은 언제 기준인가요?</p>
-        <p style="font-size:.85rem;color:#555;line-height:1.7;">A. 신용카드 해외 결제 시 실제 청구 환율은 결제일이 아닌 카드사 승인·청구 처리 시점의 환율이 적용됩니다. 카드사마다 차이가 있으므로 확인이 필요합니다.</p>
+      <div>
+        <p>Q. 해외 직구 시 환율은 언제 기준인가요?</p>
+        <p>A. 신용카드 해외 결제 시 실제 청구 환율은 결제일이 아닌 카드사 승인·청구 처리 시점의 환율이 적용됩니다. 카드사마다 차이가 있으므로 확인이 필요합니다.</p>
       </div>
     </div>
-    <p style="font-size:.82rem;color:#888;margin-top:16px;">더 자세한 환율 정보는 <a href="/guide/exchange-rate-guide.html" style="color:#0066cc;">환율 완전 이해 가이드</a>를 참고하세요.</p>
-  </div>
-</section>
+    <p>더 자세한 환율 정보는 <a href="/guide/exchange-rate-guide.html">환율 완전 이해 가이드</a>를 참고하세요.</p></div></details>
+</div>
 
 <footer>
   <p>환율 정보는 참고용이며 실제 환전 금액과 다를 수 있습니다. 정확한 환율은 각 은행에 문의하세요.</p>
@@ -836,7 +449,7 @@ function saveRegs() {
   localStorage.setItem('travel-regs', JSON.stringify(data));
   renderRegs();
   closeEditModal();
-  alert('✅ 규정이 저장되었습니다!');
+  toast('✅ 규정이 저장되었습니다!');
 }
 
 function resetRegs() {
@@ -846,26 +459,6 @@ function resetRegs() {
   closeEditModal();
 }
 
-/* ────────────────────────────────
-   다크 / 라이트 토글
-──────────────────────────────── */
-
-function toggleTheme() {
-  const isDark = document.body.classList.toggle('dark');
-  localStorage.setItem('fx-theme', isDark ? 'dark' : 'light');
-  updateToggleBtn(isDark);
-}
-function updateToggleBtn(isDark) {
-  document.getElementById('theme-btn').innerHTML = isDark
-    ? '<span class="icon">☀️</span><span id="theme-label">라이트</span>'
-    : '<span class="icon">🌙</span><span id="theme-label">다크</span>';
-}
-(function() {
-  if (localStorage.getItem('fx-theme') === 'dark') {
-    document.body.classList.add('dark');
-    document.addEventListener('DOMContentLoaded', () => updateToggleBtn(true));
-  }
-})();
 
 /* ────────────────────────────────
    콤마 포맷 / 파싱
@@ -961,13 +554,13 @@ async function fetchRates(base = 'KRW') {
 function renderGrid() {
   const grid = document.getElementById('country-grid');
   grid.innerHTML = COUNTRIES.map(c => `
-    <div class="country-card" id="card-${c.code}">
+    <button class="country-card" id="card-${c.code}" onclick="pickCountry('${c.code}')">
       <div class="flag">${c.flag}</div>
       <div class="country-name">${c.name}</div>
       <div class="converted loading-text" id="val-${c.code}">로딩 중...</div>
       <div class="currency-code">${c.symbol} ${c.code}</div>
       <div class="rate-info" id="rate-${c.code}"></div>
-    </div>
+    </button>
   `).join('');
 }
 
@@ -975,7 +568,6 @@ function renderGrid() {
    전체 환율 업데이트
 ──────────────────────────────── */
 async function updateAllRates() {
-  const krwInput = parseAmt('krw-input') || 100000;
 
   // 로딩 표시
   COUNTRIES.forEach(c => {
@@ -994,18 +586,7 @@ async function updateAllRates() {
 
   ratesCache = rates;
   lastFetched = new Date();
-
-  COUNTRIES.forEach(c => {
-    const rate = rates[c.code];
-    if (!rate) return;
-    const converted = krwInput * rate;
-    const valEl  = document.getElementById(`val-${c.code}`);
-    const rateEl = document.getElementById(`rate-${c.code}`);
-    if (valEl) valEl.textContent = formatAmount(converted, c.code);
-    if (rateEl) rateEl.textContent = usingFallback
-      ? `1원 ≈ ${c.symbol}${rate.toFixed(4)} (기준환율)`
-      : `1원 = ${c.symbol}${rate.toFixed(4)}`;
-  });
+  paintRates();
 
   // 폴백 사용 시 상단 안내
   const notice = document.getElementById('fallback-notice');
@@ -1015,51 +596,68 @@ async function updateAllRates() {
 /* ────────────────────────────────
    메인 계산기
 ──────────────────────────────── */
+/* 저장된 환율로 나라별 금액 표시 */
+function paintRates() {
+  const krw = parseAmt('krw-input') || 0;
+  COUNTRIES.forEach(c => {
+    const rate = ratesCache[c.code];
+    if (!rate) return;
+    document.getElementById(`val-${c.code}`).textContent = `${c.symbol} ${formatAmount(krw * rate, c.code)}`;
+    const unit = ['JPY','VND','IDR'].includes(c.code) ? 100 : 1;
+    document.getElementById(`rate-${c.code}`).textContent =
+      `${unit} ${c.code} ${usingFallback ? '≈' : '='} ${(unit / rate).toLocaleString('ko-KR', { maximumFractionDigits: 2 })}원`;
+  });
+}
+
+/* 통화별 환율은 10분간 재사용, 금액을 입력하면 바로 계산 */
+const baseRates = {};
+let calcSeq = 0;
 async function calculate() {
-  const fromAmt  = parseAmt('from-amount');
-  const fromCur  = document.getElementById('from-currency').value;
-  const toCur    = document.getElementById('to-currency').value;
-
-  if (!fromAmt || fromAmt <= 0) { alert('금액을 입력해 주세요.'); return; }
-  if (fromCur === toCur) { alert('같은 통화입니다.'); return; }
-
-  // 버튼 텍스트 변경
-  const btn = document.querySelector('.calc-btn');
-  btn.textContent = '환율 조회 중...';
-  btn.disabled = true;
-
-  const rates = await fetchRates(fromCur);
-
-  btn.textContent = '환전 계산하기';
-  btn.disabled = false;
-
-  if (!rates) {
-    alert('환율 정보를 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.');
-    return;
+  const seq = ++calcSeq;
+  const fromAmt = parseAmt('from-amount') || 0;
+  const fromCur = document.getElementById('from-currency').value;
+  const toCur   = document.getElementById('to-currency').value;
+  const toEl = document.getElementById('to-amount');
+  renderChips(fromCur);
+  if (fromCur === toCur) { toEl.value = document.getElementById('from-amount').value; document.getElementById('main-result').classList.remove('show'); return; }
+  let hit = baseRates[fromCur];
+  if (!hit || Date.now() - hit.t > 600000) {
+    const rates = await fetchRates(fromCur);
+    if (!rates) { toast('환율 정보를 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.'); return; }
+    hit = { t: Date.now(), rates, fallback: usingFallback };
+    if (!usingFallback) baseRates[fromCur] = hit;
   }
-
-  const rate = rates[toCur];
-  if (!rate) { alert('해당 통화 정보가 없습니다.'); return; }
-
+  if (seq !== calcSeq) return; // 더 최근 입력이 있으면 무시
+  const rate = hit.rates[toCur];
+  if (!rate) { toast('해당 통화 정보가 없습니다.'); return; }
   const result = fromAmt * rate;
-  document.getElementById('to-amount').value = result.toFixed(2);
-
-  const now = new Date();
-  document.getElementById('result-amount').textContent =
-    `${formatAmount(result, toCur)} ${toCur}`;
-  document.getElementById('result-rate').textContent =
-    `1 ${fromCur} = ${rate.toFixed(4)} ${toCur}`;
-  document.getElementById('result-updated').textContent = usingFallback
-    ? `⚠️ 실시간 조회 불가 — 2025년 4월 기준 근사 환율 적용`
-    : `기준시각: ${now.toLocaleString('ko-KR')}`;
-
+  toEl.value = formatAmount(result, toCur);
+  document.getElementById('result-amount').textContent = `${formatAmount(result, toCur)} ${toCur}`;
+  const show = n => n.toLocaleString('ko-KR', { maximumFractionDigits: n >= 1 ? 2 : 6 });
+  document.getElementById('result-rate').textContent = rate >= 1 ? `1 ${fromCur} = ${show(rate)} ${toCur}` : `1 ${toCur} = ${show(1 / rate)} ${fromCur}`;
+  document.getElementById('result-updated').textContent = hit.fallback
+    ? '⚠️ 실시간 조회 불가 · 2025년 4월 기준 근사 환율'
+    : `조회 시각 ${new Date(hit.t).toLocaleString('ko-KR')}`;
   document.getElementById('main-result').classList.add('show');
 }
-
-function onCurrencyChange() {
-  document.getElementById('main-result').classList.remove('show');
-  document.getElementById('to-amount').value = '';
+function renderChips(cur) {
+  const list = cur === 'KRW' ? [10000, 100000, 500000, 1000000] : ['JPY','VND','IDR'].includes(cur) ? [1000, 10000, 50000, 100000] : [10, 100, 500, 1000];
+  document.getElementById('amount-chips').innerHTML = list.map(n =>
+    `<button class="chip-btn" onclick="setAmount(${n})">${cur === 'KRW' ? n / 10000 + '만원' : n.toLocaleString('ko-KR') + ' ' + cur}</button>`).join('');
 }
+function setAmount(n) {
+  document.getElementById('from-amount').value = n.toLocaleString('ko-KR');
+  calculate();
+}
+function pickCountry(code) {
+  document.getElementById('from-currency').value = 'KRW';
+  document.getElementById('to-currency').value = code;
+  document.getElementById('from-amount').value = document.getElementById('krw-input').value || '100,000';
+  calculate();
+  document.getElementById('from-amount').closest('.card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function onCurrencyChange() { calculate(); }
 
 function swapCurrency() {
   const fromSel = document.getElementById('from-currency');
@@ -1084,16 +682,10 @@ function formatAmount(n, code) {
 window.addEventListener('DOMContentLoaded', () => {
   renderGrid();
   updateAllRates();
+  calculate();
   renderRegs();
-  setInterval(() => updateAllRates(), 60000);
+  setInterval(() => { if (!document.hidden) updateAllRates(); }, 600000);
 });
 </script>
-<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;text-align:center;">
-    <ins class="kakao_ad_area" style="display:none;"
-    data-ad-unit="DAN-vn1s10pEMwFZb1iA"
-    data-ad-width="320"
-    data-ad-height="50"></ins>
-    <script type="text/javascript" src="//t1.kakaocdn.net/kas/static/ba.min.js" async></script>
-  </div>
 </body>
 </html>

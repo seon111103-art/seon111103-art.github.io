@@ -1,5 +1,5 @@
-const CACHE = 'gguldanji-v3';
-const ASSETS = ['/', '/index.html', '/honey-char.png', '/manifest.json'];
+const CACHE = 'gguldanji-v4';
+const ASSETS = ['/', '/index.html', '/honey-char.webp', '/manifest.json', '/gguldanji.css?v=1', '/gguldanji.js?v=1'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));

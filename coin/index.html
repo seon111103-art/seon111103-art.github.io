@@ -1,159 +1,48 @@
-﻿<!DOCTYPE html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-app="coin">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>실시간 코인 시세 | 업비트 전체 코인 차트</title>
-  <meta name="description" content="업비트 전체 코인 실시간 시세 및 차트. 비트코인, 이더리움 등 원하는 코인을 검색해 차트를 확인하세요." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>실시간 코인 시세 | 인기 코인 차트</title>
+  <meta name="description" content="비트코인, 이더리움 등 인기 코인의 실시간 시세와 차트를 원화로 확인하세요." />
   <meta name="google-adsense-account" content="ca-pub-5695400087151759">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5695400087151759" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --bg-page:#f5f5f7; --bg-card:#ffffff; --bg-input:#f5f5f7;
-      --border:#d2d2d7; --accent:#0066cc;
-      --green:#34c759; --red:#ff3b30;
-      --text-main:#1d1d1f; --text-sub:#6e6e73; --text-faint:#aeaeb2;
-      --shadow:0 1px 3px rgba(0,0,0,0.08);
-    }
-    body.dark {
-      --bg-page:#000; --bg-card:#1c1c1e; --bg-input:#2c2c2e;
-      --border:#38383a; --accent:#0a84ff;
-      --green:#30d158; --red:#ff453a;
-      --text-main:#f5f5f7; --text-sub:#98989d; --text-faint:#48484a;
-      --shadow:0 1px 6px rgba(0,0,0,0.4);
-    }
-    body { font-family:-apple-system,'Pretendard','Noto Sans KR',sans-serif; background:var(--bg-page); color:var(--text-main); -webkit-font-smoothing:antialiased; transition:background .25s,color .25s; }
-
-    header { background:var(--bg-card); border-bottom:1px solid var(--border); padding:56px 24px 22px; text-align:center; position:relative; }
-    header h1 { font-size:1.7rem; font-weight:700; letter-spacing:-.5px; margin-bottom:4px; }
-    header p { font-size:.9rem; color:var(--text-sub); }
-    .page-mascot { width:90px; height:90px; object-fit:contain; margin-bottom:6px; filter:drop-shadow(0 3px 8px rgba(0,0,0,0.15)); animation:mascot-bounce 2.5s ease-in-out infinite; display:block; margin-left:auto; margin-right:auto; }
-    @keyframes mascot-bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-    .theme-toggle { position:fixed; top:20px; right:20px; z-index:10000; background:var(--bg-input); border:1px solid var(--border); border-radius:20px; padding:6px 14px; cursor:pointer; color:var(--text-sub); font-size:.82rem; font-weight:600; transition:all .2s; }
-    .theme-toggle:hover { border-color:var(--accent); color:var(--accent); }
-
-    /* 툴바 */
-    .toolbar { background:var(--bg-card); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; position:sticky; top:0; z-index:100; }
-    .search-wrap { position:relative; flex:1; max-width:340px; }
-    .search-box { display:flex; align-items:center; gap:8px; background:var(--bg-input); border:1px solid var(--border); border-radius:10px; padding:8px 14px; }
-    .search-box input { border:none; background:transparent; outline:none; font-size:.88rem; color:var(--text-main); width:100%; }
-    .search-box input::placeholder { color:var(--text-faint); }
-    .search-results { position:absolute; top:calc(100% + 6px); left:0; right:0; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,0.12); z-index:200; max-height:260px; overflow-y:auto; display:none; }
-    .search-item { display:flex; align-items:center; justify-content:space-between; padding:11px 16px; cursor:pointer; transition:background .15s; gap:10px; }
-    .search-item:hover { background:var(--bg-input); }
-    .search-item:not(:last-child) { border-bottom:1px solid var(--border); }
-    .s-name { font-size:.88rem; font-weight:700; }
-    .s-sym { font-size:.73rem; color:var(--text-faint); }
-    .s-add { font-size:.75rem; font-weight:700; color:var(--accent); background:transparent; border:1px solid var(--accent); border-radius:8px; padding:3px 10px; cursor:pointer; white-space:nowrap; }
-    .s-add.active { background:var(--red); border-color:var(--red); color:#fff; }
-    .update-info { font-size:.78rem; color:var(--text-faint); }
-    .refresh-btn { background:var(--bg-input); border:1px solid var(--border); border-radius:8px; padding:6px 12px; cursor:pointer; color:var(--text-sub); font-size:.8rem; font-weight:600; transition:all .2s; }
-    .refresh-btn:hover { border-color:var(--accent); color:var(--accent); }
-
-    main { max-width:1100px; margin:0 auto; padding:20px 16px; }
-
-    /* 인기 코인 버튼 */
-    .popular-section { margin-bottom:20px; }
-    .popular-label { font-size:.78rem; font-weight:700; color:var(--text-faint); margin-bottom:10px; text-transform:uppercase; letter-spacing:.4px; }
-    .popular-btns { display:flex; flex-wrap:wrap; gap:8px; }
-    .coin-btn { display:flex; align-items:center; gap:6px; padding:7px 14px; background:var(--bg-card); border:1px solid var(--border); border-radius:20px; cursor:pointer; font-size:.82rem; font-weight:700; color:var(--text-main); transition:all .2s; }
-    .coin-btn img { width:20px; height:20px; border-radius:50%; }
-    .coin-btn:hover { border-color:var(--accent); color:var(--accent); }
-    .coin-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
-
-    /* 경고 */
-    .overload-warn { background:#fff3cd; border:1px solid #ffc107; border-radius:10px; padding:10px 16px; font-size:.82rem; color:#856404; margin-bottom:16px; display:none; }
-    body.dark .overload-warn { background:#3a2f00; border-color:#ffc107; color:#ffd60a; }
-
-    /* 차트 그리드 */
-    .chart-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; margin-bottom:24px; }
-    .empty-state { grid-column:1/-1; text-align:center; padding:60px 20px; color:var(--text-faint); }
-    .empty-icon { font-size:3rem; margin-bottom:12px; }
-    .empty-state p { font-size:.9rem; line-height:1.8; }
-
-    /* 차트 카드 */
-    .chart-card { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:var(--shadow); position:relative; }
-    .remove-btn { position:absolute; top:12px; right:12px; background:var(--bg-input); border:1px solid var(--border); border-radius:50%; width:26px; height:26px; cursor:pointer; font-size:.8rem; color:var(--text-faint); display:flex; align-items:center; justify-content:center; transition:all .2s; }
-    .remove-btn:hover { background:var(--red); border-color:var(--red); color:#fff; }
-    .chart-top { margin-bottom:10px; padding-right:30px; }
-    .chart-symbol { font-size:.75rem; color:var(--text-faint); font-weight:700; text-transform:uppercase; }
-    .chart-name { font-size:1rem; font-weight:700; margin:2px 0 4px; display:flex; align-items:center; gap:8px; }
-    .coin-logo { width:24px; height:24px; border-radius:50%; vertical-align:middle; }
-    .chart-price { font-size:1.1rem; font-weight:700; }
-    .chart-change { font-size:.82rem; font-weight:700; margin-top:2px; }
-    .up { color:var(--green); } .down { color:var(--red); }
-    .chart-meta { font-size:.72rem; color:var(--text-faint); margin-top:3px; }
-    .interval-row { display:flex; gap:4px; margin:8px 0 6px; flex-wrap:wrap; }
-    .interval-btn { padding:4px 10px; font-size:.72rem; font-weight:700; border:1px solid var(--border); border-radius:8px; background:transparent; color:var(--text-faint); cursor:pointer; transition:all .15s; }
-    .interval-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
-    .chart-canvas-wrap { height:120px; position:relative; }
-
-    .loading-card { text-align:center; padding:30px 20px; color:var(--text-faint); }
-    .spinner { width:24px; height:24px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite; margin:0 auto 8px; }
-    @keyframes spin { to { transform:rotate(360deg); } }
-
-    /* 유용한 사이트 */
-    .link-section { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:24px; margin-bottom:20px; box-shadow:var(--shadow); }
-    .link-section h2 { font-size:1rem; font-weight:700; margin-bottom:4px; }
-    .link-section p { font-size:.82rem; color:var(--text-sub); margin-bottom:16px; }
-    .link-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:10px; }
-    .link-card { border:1px solid var(--border); border-radius:12px; padding:14px 10px; text-decoration:none; color:var(--text-main); background:var(--bg-input); display:flex; flex-direction:column; align-items:center; gap:5px; transition:all .2s; }
-    .link-card:hover { border-color:var(--accent); transform:translateY(-2px); }
-    .l-icon { font-size:1.7rem; }
-    .l-name { font-size:.83rem; font-weight:700; text-align:center; }
-    .l-desc { font-size:.73rem; color:var(--text-sub); text-align:center; }
-    .l-badge { background:var(--red); color:#fff; font-size:.66rem; padding:2px 8px; border-radius:10px; font-weight:600; }
-    .coupang-notice { font-size:.72rem; color:var(--text-faint); margin-top:4px; text-align:center; }
-
-    footer { text-align:center; padding:28px 20px; font-size:.78rem; color:var(--text-faint); border-top:1px solid var(--border); }
-
-    @media(max-width:600px) {
-      header h1 { font-size:1.3rem; }
-      .chart-grid { grid-template-columns:1fr; }
-      .theme-toggle { top:14px; right:12px; }
-      .toolbar { flex-direction:column; padding:10px 16px; gap:8px; }
-      .search-wrap { max-width:100%; }
-      .toolbar-right { width:100%; justify-content:space-between; }
-    }
-  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="/gguldanji.css?v=1" />
+  <script src="/gguldanji.js?v=1"></script>
 </head>
 <body>
 
-<header>
-  <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn">🌙 다크</button>
-  <img class="page-mascot" src="character.png" alt="코인 캐릭터" />
-  <h1>₿ 실시간 코인 시세</h1>
-  <p>원하는 코인을 선택해 차트를 확인하세요</p>
-  <p style="font-size:.78rem;color:var(--text-faint);margin-top:6px;">
-    📡 <strong style="color:var(--text-sub);">바이낸스(Binance) 실시간</strong> · 달러 환산 원화가 기준 · 국내 거래소(업비트·빗썸)와 가격 차이가 있을 수 있습니다
-  </p>
+<header class="g-hdr">
+  <div class="hdr-inner">
+    <div class="hdr-row">
+      <a class="icon-btn" href="/" aria-label="꿀단지 홈으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></a><a class="hdr-brand" href="/">꿀단지</a>
+      <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="다크 모드 전환"></button>
+    </div>
+    <div class="hdr-main">
+      <div class="hdr-text"><h1>실시간 코인 시세</h1><p>원화로 환산한 인기 코인 가격</p><p class="note">바이낸스 기준 · 국내 거래소와 차이가 있을 수 있어요</p></div>
+      <img class="page-mascot" src="char.webp" alt="" />
+    </div>
+  </div>
+  <svg class="header-wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,28 C360,48 1080,8 1440,28 L1440,48 L0,48 Z"/></svg>
 </header>
 
 <div class="toolbar">
   <div class="search-wrap">
     <div class="search-box">
-      <span style="color:var(--text-faint)">🔍</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
       <input type="text" id="search-input" placeholder="코인 검색 (비트코인, BTC...)" oninput="onSearch()" autocomplete="off" />
     </div>
     <div class="search-results" id="search-results"></div>
   </div>
-  <div class="toolbar-right" style="display:flex;align-items:center;gap:10px;">
+  <div class="toolbar-right">
     <span class="update-info" id="update-time">불러오는 중...</span>
     <button class="refresh-btn" id="refresh-btn" onclick="manualRefresh()">↻ 새로고침</button>
   </div>
 </div>
 
 <main>
-
-  <!-- 인기 코인 버튼 -->
-  <div class="popular-section">
-    <div class="popular-label">🔥 인기 코인</div>
-    <div class="popular-btns" id="popular-btns">
-      <div class="spinner" style="margin:0;width:20px;height:20px;"></div>
-    </div>
-  </div>
 
   <!-- 경고 -->
   <div class="overload-warn" id="overload-warn">⚠️ 차트를 6개 이상 추가하면 로딩이 느려질 수 있습니다.</div>
@@ -162,14 +51,22 @@
   <div class="chart-grid" id="chart-grid">
     <div class="empty-state">
       <div class="empty-icon">₿</div>
-      <p>위에서 코인을 선택하면<br>차트가 여기에 표시됩니다</p>
+      <p>아래 목록에서 코인을 누르면<br>차트가 여기에 표시됩니다</p>
+    </div>
+  </div>
+
+  <!-- 인기 코인 버튼 -->
+  <div class="popular-section">
+    <h2 class="section-title">인기 코인</h2>
+    <div class="popular-btns" id="popular-btns">
+      <div class="loading-card"><div class="spinner"></div></div>
     </div>
   </div>
 
   <!-- 코인 관련 유용한 사이트 -->
-  <div class="link-section" style="text-align:left;">
-    <h2 style="text-align:center;">🌐 코인 관련 유용한 사이트</h2>
-    <p style="text-align:center;">거래소, 시세 정보, 뉴스까지 한 번에</p>
+  <div class="link-section">
+    <h2>🌐 코인 관련 유용한 사이트</h2>
+    <p>거래소, 시세 정보, 뉴스까지 한 번에</p>
     <div class="link-grid">
       <a class="link-card" href="https://upbit.com" target="_blank" rel="noopener"><span class="l-icon">🇰🇷</span><span class="l-name">업비트</span><span class="l-desc">국내 1위 거래소</span></a>
       <a class="link-card" href="https://www.bithumb.com" target="_blank" rel="noopener"><span class="l-icon">💹</span><span class="l-name">빗썸</span><span class="l-desc">국내 2위 거래소</span></a>
@@ -195,76 +92,64 @@
     <p class="coupang-notice">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
   </div>
 
-  <section style="max-width:1100px;margin:0 auto 32px;padding:0 16px;">
-    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:28px 32px;box-shadow:var(--shadow);">
-      <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:16px;color:var(--text-main);">📊 실시간 코인 시세란?</h2>
-      <p style="font-size:.9rem;line-height:1.8;color:var(--text-sub);margin-bottom:14px;">실시간 코인 시세는 업비트 거래소의 API를 기반으로 비트코인(BTC), 이더리움(ETH), 리플(XRP) 등 주요 암호화폐의 현재 가격과 등락률을 실시간으로 제공합니다. 코인 투자 전 반드시 현재 시세와 차트 흐름을 확인하는 습관이 중요합니다.</p>
-      <h3 style="font-size:.95rem;font-weight:700;margin-bottom:10px;color:var(--text-main);">💡 코인 투자 시 주의사항</h3>
-      <ul style="font-size:.88rem;line-height:2;color:var(--text-sub);padding-left:20px;">
+  
+</main>
+
+
+
+<div class="folds">
+<h2 class="section-title">알아두면 좋은 정보</h2>
+<details class="fold"><summary>📊 실시간 코인 시세란?</summary><div class="fold-body"><p>실시간 코인 시세는 바이낸스 거래소의 API를 기반으로 비트코인(BTC), 이더리움(ETH), 리플(XRP) 등 주요 암호화폐의 현재 가격과 등락률을 실시간으로 제공합니다. 코인 투자 전 반드시 현재 시세와 차트 흐름을 확인하는 습관이 중요합니다.</p>
+      <h3>💡 코인 투자 시 주의사항</h3>
+      <ul>
         <li>암호화폐는 고위험 투자자산으로 원금 손실 가능성이 있습니다.</li>
         <li>본 시세 정보는 참고용이며 실제 거래 가격과 차이가 있을 수 있습니다.</li>
         <li>투자 결정 전 다양한 정보를 수집하고 신중하게 판단하세요.</li>
         <li>단기 급등/급락에 휩쓸리지 않는 장기적 시각이 중요합니다.</li>
       </ul>
-      <h3 style="font-size:.95rem;font-weight:700;margin:16px 0 10px;color:var(--text-main);">🔍 차트 보는 방법</h3>
-      <p style="font-size:.88rem;line-height:1.8;color:var(--text-sub);">원하는 코인을 검색창에 입력하거나 인기 코인 버튼을 클릭하면 실시간 가격 차트를 확인할 수 있습니다. 1분, 5분, 1시간, 일봉 등 다양한 시간 단위로 차트를 조회하여 가격 흐름을 분석해보세요.</p>
-    </div>
-  </section>
-</main>
-
-<section style="max-width:860px;margin:0 auto 40px;padding:0 20px;">
-  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:18px;padding:28px 28px;">
-    <h2 style="font-size:1.05rem;font-weight:700;margin-bottom:16px;color:var(--text-main);">₿ 암호화폐 시세란?</h2>
-    <p style="font-size:.88rem;line-height:1.85;color:var(--text-sub);margin-bottom:14px;">암호화폐(코인) 시세는 전 세계 거래소에서 실시간으로 결정됩니다. 국내에서는 업비트·빗썸 등 원화 거래소 기준 가격이 기준이 되며, 해외 거래소(바이낸스 등)와는 환율 및 수급 차이로 가격이 다를 수 있습니다. 이 페이지에서는 업비트 기준 실시간 시세를 제공합니다.</p>
-    <h3 style="font-size:.95rem;font-weight:700;margin:18px 0 10px;color:var(--text-main);">📌 주요 코인 특징</h3>
-    <ul style="font-size:.88rem;line-height:2;color:var(--text-sub);padding-left:20px;margin-bottom:14px;">
+      <h3>🔍 차트 보는 방법</h3>
+      <p>원하는 코인을 검색창에 입력하거나 인기 코인 버튼을 클릭하면 실시간 가격 차트를 확인할 수 있습니다. 1분, 5분, 1시간, 일봉 등 다양한 시간 단위로 차트를 조회하여 가격 흐름을 분석해보세요.</p></div></details>
+<details class="fold"><summary>₿ 암호화폐 시세란?</summary><div class="fold-body"><p>암호화폐(코인) 시세는 전 세계 거래소에서 실시간으로 결정됩니다. 국내에서는 업비트·빗썸 등 원화 거래소 기준 가격이 기준이 되며, 해외 거래소(바이낸스 등)와는 환율 및 수급 차이로 가격이 다를 수 있습니다. 이 페이지에서는 업비트 기준 실시간 시세를 제공합니다.</p>
+    <h3>📌 주요 코인 특징</h3>
+    <ul>
       <li><strong>비트코인(BTC)</strong>: 최초의 암호화폐. 총 발행량 2,100만 개 한정. '디지털 금'으로 불리며 가치 저장 수단으로 활용.</li>
       <li><strong>이더리움(ETH)</strong>: 스마트 컨트랙트 플랫폼. NFT·DeFi 생태계의 핵심 기반. 지속적인 업그레이드로 에너지 효율 개선.</li>
       <li><strong>리플(XRP)</strong>: 은행 간 국제 송금에 특화된 코인. 처리 속도가 매우 빠르고 수수료가 낮음.</li>
       <li><strong>솔라나(SOL)</strong>: 초고속 트랜잭션 처리. 게임·NFT 분야에서 급성장 중.</li>
       <li><strong>도지코인(DOGE)</strong>: 밈 코인의 원조. 커뮤니티 기반의 강한 팬덤.</li>
     </ul>
-    <h3 style="font-size:.95rem;font-weight:700;margin:18px 0 10px;color:var(--text-main);">💡 코인 투자 시 주의사항</h3>
-    <p style="font-size:.88rem;line-height:1.85;color:var(--text-sub);margin-bottom:10px;">암호화폐는 하루에 수십 퍼센트 등락이 가능한 고위험 자산입니다. 투자 전 반드시 다음 사항을 확인하세요.</p>
-    <ul style="font-size:.88rem;line-height:2;color:var(--text-sub);padding-left:20px;margin-bottom:14px;">
+    <h3>💡 코인 투자 시 주의사항</h3>
+    <p>암호화폐는 하루에 수십 퍼센트 등락이 가능한 고위험 자산입니다. 투자 전 반드시 다음 사항을 확인하세요.</p>
+    <ul>
       <li>여유 자금으로만 투자하고 생활비·비상금은 절대 투자하지 않기</li>
       <li>국내 정식 등록 거래소(업비트·빗썸·코인원)만 이용하기</li>
       <li>SNS·오픈채팅 종목 추천에 현혹되지 않기</li>
       <li>연간 250만 원 초과 수익 발생 시 종합소득세 신고 의무</li>
     </ul>
-    <h3 style="font-size:.95rem;font-weight:700;margin:18px 0 10px;color:var(--text-main);">❓ 자주 묻는 질문</h3>
-    <div style="display:flex;flex-direction:column;gap:10px;">
-      <div style="background:var(--bg-input);border-radius:10px;padding:12px 14px;">
-        <p style="font-size:.88rem;font-weight:700;color:var(--text-main);margin-bottom:4px;">Q. 코인 시세는 왜 거래소마다 다른가요?</p>
-        <p style="font-size:.85rem;color:var(--text-sub);line-height:1.7;">A. 각 거래소마다 수요·공급이 달라 가격 차이가 발생합니다. 이를 '김치 프리미엄'이라고도 하며, 국내 거래소 가격이 해외보다 높은 경우가 많습니다.</p>
+    <h3>❓ 자주 묻는 질문</h3>
+    <div>
+      <div>
+        <p>Q. 코인 시세는 왜 거래소마다 다른가요?</p>
+        <p>A. 각 거래소마다 수요·공급이 달라 가격 차이가 발생합니다. 이를 '김치 프리미엄'이라고도 하며, 국내 거래소 가격이 해외보다 높은 경우가 많습니다.</p>
       </div>
-      <div style="background:var(--bg-input);border-radius:10px;padding:12px 14px;">
-        <p style="font-size:.88rem;font-weight:700;color:var(--text-main);margin-bottom:4px;">Q. 소액으로도 코인 투자가 가능한가요?</p>
-        <p style="font-size:.85rem;color:var(--text-sub);line-height:1.7;">A. 네, 업비트 기준 최소 주문 금액은 5,000원입니다. 비트코인도 1개를 살 필요 없이 원하는 금액만큼 소수점 단위로 구매할 수 있습니다.</p>
+      <div>
+        <p>Q. 소액으로도 코인 투자가 가능한가요?</p>
+        <p>A. 네, 업비트 기준 최소 주문 금액은 5,000원입니다. 비트코인도 1개를 살 필요 없이 원하는 금액만큼 소수점 단위로 구매할 수 있습니다.</p>
       </div>
-      <div style="background:var(--bg-input);border-radius:10px;padding:12px 14px;">
-        <p style="font-size:.88rem;font-weight:700;color:var(--text-main);margin-bottom:4px;">Q. 코인 거래 시간은 언제인가요?</p>
-        <p style="font-size:.85rem;color:var(--text-sub);line-height:1.7;">A. 암호화폐는 주식과 달리 365일 24시간 거래됩니다. 주말·공휴일 관계없이 언제든 매수·매도가 가능합니다.</p>
+      <div>
+        <p>Q. 코인 거래 시간은 언제인가요?</p>
+        <p>A. 암호화폐는 주식과 달리 365일 24시간 거래됩니다. 주말·공휴일 관계없이 언제든 매수·매도가 가능합니다.</p>
       </div>
     </div>
-    <p style="font-size:.82rem;color:var(--text-sub);margin-top:16px;">더 자세한 코인 투자 정보는 <a href="/guide/bitcoin-guide.html" style="color:var(--accent);">비트코인 투자 완전 정복 가이드</a>를 참고하세요.</p>
-  </div>
-</section>
+    <p>더 자세한 코인 투자 정보는 <a href="/guide/bitcoin-guide.html">비트코인 투자 완전 정복 가이드</a>를 참고하세요.</p></div></details>
+</div>
 
 <footer>
-  <p>시세 정보는 업비트 기준이며 실제 거래 가격과 다를 수 있습니다. 투자 판단의 책임은 본인에게 있습니다.</p>
+  <p>시세 정보는 바이낸스 달러 가격을 원화로 환산한 값이며 실제 거래 가격과 다를 수 있습니다. 투자 판단의 책임은 본인에게 있습니다.</p>
   <p style="margin-top:10px;">© 2026 실시간 코인 시세 &nbsp;·&nbsp; <a href="/guide/" style="color:inherit;">📚 가이드</a> &nbsp;·&nbsp; <a href="/privacy/" style="color:inherit;">개인정보처리방침</a></p>
 </footer>
 
 <script>
-/* 테마 */
-const savedTheme = localStorage.getItem('coin-theme');
-if (savedTheme === 'dark') { document.body.classList.add('dark'); document.getElementById('theme-btn').textContent = '☀️ 라이트'; }
-function toggleTheme() {
-  const d = document.body.classList.toggle('dark');
-  document.getElementById('theme-btn').textContent = d ? '☀️ 라이트' : '🌙 다크';
-  localStorage.setItem('coin-theme', d ? 'dark' : 'light');
-}
 
 /* 코인 목록 (Binance 심볼 포함) */
 const POPULAR = [
@@ -343,6 +228,14 @@ async function refreshPrices() {
       };
     });
     renderPopularBtns();
+    Object.keys(activeCharts).forEach(id => {
+      const card = document.getElementById(`card-${id.replace(/[^a-zA-Z0-9]/g,'_')}`), t = tickerMap[id];
+      const priceEl = card?.querySelector('.chart-price'), chgEl = card?.querySelector('.chart-change');
+      if (!t || !priceEl) return;
+      priceEl.textContent = fmtPrice(t.krw);
+      chgEl.textContent = fmtChange(t.krw_24h_change);
+      chgEl.className = 'chart-change ' + (t.krw_24h_change >= 0 ? 'up' : 'down');
+    });
     const now = new Date();
     timeEl.textContent = `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')} 업데이트 · 1분마다 자동갱신`;
   } catch(e) {
@@ -362,13 +255,10 @@ function renderPopularBtns() {
   document.getElementById('popular-btns').innerHTML = POPULAR.map(p => {
     const t = tickerMap[p.id];
     const chg = t ? t.krw_24h_change : null;
-    const cls = activeCharts[p.id] ? 'active' : '';
-    const chgHtml = chg != null
-      ? `<span style="font-size:.72rem;${chg>=0?'color:#30d158':'color:#ff453a'}">${chg>=0?'+':''}${chg.toFixed(2)}%</span>`
-      : '';
-    return `<button class="coin-btn ${cls}" onclick="toggleCoin('${p.id}','${p.name}','${p.sym}')">
-      <img src="${cgLogoUrl(p)}" alt="${p.name}" onerror="this.style.display='none'" />
-      ${p.name} ${chgHtml}
+    return `<button class="coin-row ${activeCharts[p.id] ? 'active' : ''}" onclick="pickCoin('${p.id}')">
+      <span class="coin-ava">${p.sym.slice(0,4)}<img src="${cgLogoUrl(p)}" alt="" onerror="this.remove()" /></span>
+      <span class="nm">${p.name}<small>${p.sym}</small></span>
+      <span class="pr">${t ? fmtPrice(t.krw) : '-'}<small class="${chg >= 0 ? 'up' : 'down'}">${chg != null ? fmtChange(chg) : ''}</small></span>
     </button>`;
   }).join('');
 }
@@ -405,6 +295,14 @@ document.addEventListener('click', e => {
   if (!e.target.closest('.search-wrap')) document.getElementById('search-results').style.display = 'none';
 });
 
+/* 목록에서 선택: 차트를 맨 앞에 열고 화면을 차트로 이동 */
+function pickCoin(id) {
+  const p = POPULAR.find(c => c.id === id);
+  const opening = !activeCharts[id];
+  toggleCoin(p.id, p.name, p.sym);
+  if (opening) document.getElementById('chart-grid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
 /* 코인 토글 */
 function toggleCoin(id, name, sym) {
   if (activeCharts[id]) { removeCoin(id); } else { addCoin(id, name, sym); }
@@ -428,7 +326,8 @@ async function addCoin(id, name, sym) {
   const card = document.createElement('div');
   card.id = cardId; card.className = 'chart-card';
   card.innerHTML = `<div class="loading-card"><div class="spinner"></div><p style="font-size:.82rem">${name} 불러오는 중...</p></div>`;
-  grid.appendChild(card);
+  grid.prepend(card);
+  grid.scrollTo({ left: 0 });
   try {
     const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=${coin.bsym}&interval=1d&limit=30`);
     if (!res.ok) throw new Error(res.status);
@@ -477,17 +376,18 @@ function drawChart(canvasId) {
   const ctx = document.getElementById(canvasId);
   if (!ctx) return;
   if (chartInstances[canvasId]) chartInstances[canvasId].destroy();
-  const color = isUp ? '#30d158' : '#ff453a';
+  const color = cssVar(isUp ? '--up' : '--down');
   chartInstances[canvasId] = new Chart(ctx, {
     type: 'line',
     data: {
       labels: prices.map((_,i) => i),
       datasets: [{data: prices, borderColor: color, borderWidth: 2, pointRadius: 0, tension: 0.3, fill: true,
-        backgroundColor: isUp ? 'rgba(48,209,88,0.1)' : 'rgba(255,69,58,0.1)'}]
+        backgroundColor: isUp ? 'rgba(229,56,59,0.10)' : 'rgba(47,111,237,0.10)'}]
     },
     options: {
       responsive: true, maintainAspectRatio: false,
-      plugins: {legend:{display:false}, tooltip:{callbacks:{label: c => fmtPrice(c.raw)}}},
+      interaction: {mode:'index', intersect:false},
+      plugins: {legend:{display:false}, tooltip:{displayColors:false, callbacks:{title: c => { const ago = prices.length - 1 - c[0].dataIndex; return ago ? ago + '일 전' : '현재'; }, label: c => fmtPrice(c.raw)}}},
       scales: {x:{display:false}, y:{display:false}},
       animation: {duration:300}
     }
@@ -524,7 +424,7 @@ function removeCoin(id) {
   delete chartDataStore[canvasId];
   const grid = document.getElementById('chart-grid');
   if (!grid.children.length) {
-    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">₿</div><p>위에서 코인을 선택하면<br>차트가 여기에 표시됩니다</p></div>';
+    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">₿</div><p>아래 목록에서 코인을 누르면<br>차트가 여기에 표시됩니다</p></div>';
   }
   renderPopularBtns();
 }
@@ -534,19 +434,14 @@ async function init() {
   renderPopularBtns();
   await fetchExchangeRate();
   await refreshPrices();
+  if (!Object.keys(activeCharts).length) toggleCoin('bitcoin', '비트코인', 'BTC');
 }
+document.addEventListener('themechange', () => Object.keys(chartDataStore).forEach(drawChart));
 
 init();
 setInterval(refreshPrices, 60000);
 setInterval(fetchExchangeRate, 600000);
 </script>
 
-<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;text-align:center;">
-    <ins class="kakao_ad_area" style="display:none;"
-    data-ad-unit="DAN-vn1s10pEMwFZb1iA"
-    data-ad-width="320"
-    data-ad-height="50"></ins>
-    <script type="text/javascript" src="//t1.kakaocdn.net/kas/static/ba.min.js" async></script>
-  </div>
 </body>
 </html>
