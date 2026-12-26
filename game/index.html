@@ -183,12 +183,11 @@ const FEEDS = {
   playstation: { urls:['https://www.pushsquare.com/feeds/latest'],      name:'Push Square',    emoji:'🔵', cls:'platform-playstation' },
   xbox:        { urls:['https://www.purexbox.com/feeds/latest'],        name:'Pure Xbox',      emoji:'🟩', cls:'platform-xbox' },
   pc:          { urls:['https://www.pcgamer.com/rss/','https://www.rockpapershotgun.com/feed/'], name:'PC Gamer', emoji:'🖥️', cls:'platform-pc' },
-  mobile:      { urls:['https://toucharcade.com/feed/','https://www.pocketgamer.com/feed/'],    name:'TouchArcade', emoji:'📱', cls:'platform-mobile' },
+  mobile:      { urls:['https://www.pockettactics.com/mainrss.xml','https://www.pocketgamer.biz/rss/'], name:'Pocket Tactics', emoji:'📱', cls:'platform-mobile' },
 };
 
 /* CORS 프록시 */
 const PROXIES = [
-  u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
   u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
   u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
 ];
@@ -196,11 +195,32 @@ const PROXIES = [
 let currentTab = 'all';
 const cache = {};
 
+/* 1순위: rss2json (JSON 변환 서비스), 실패하면 아래 프록시로 재시도 */
+async function fetchViaRss2Json(url) {
+  const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const json = await res.json();
+  if (json.status !== 'ok' || !json.items?.length) throw new Error('no items');
+  return json.items.slice(0, 20).map(item => {
+    let thumb = item.thumbnail || item.enclosure?.thumbnail ||
+      (item.enclosure?.type?.startsWith('image') ? item.enclosure.link : null) ||
+      (item.content || item.description || '').match(/<img[^>]+src=["']([^"']+)["']/i)?.[1] || null;
+    if (thumb && thumb.startsWith('http:')) thumb = 'https:' + thumb.slice(5);
+    return {
+      title: item.title?.trim() || '제목 없음',
+      link:  item.link?.trim() || '#',
+      date:  item.pubDate ? new Date(item.pubDate.replace(' ', 'T') + 'Z') : null,
+      thumb,
+    };
+  });
+}
+
 async function fetchRSS(url) {
   let lastErr;
+  try { return await fetchViaRss2Json(url); } catch(e) { lastErr = e; }
   for (const makeUrl of PROXIES) {
     try {
-      const res = await fetch(makeUrl(url), { signal: AbortSignal.timeout(12000) });
+      const res = await fetch(makeUrl(url), { signal: AbortSignal.timeout(6000) });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
       const parser = new DOMParser();
@@ -289,7 +309,7 @@ async function loadTab(tab) {
                  : url.includes('polygon') ? 'Polygon'
                  : url.includes('gamespot') ? 'GameSpot'
                  : url.includes('rockpaper') ? 'Rock Paper Shotgun'
-                 : url.includes('pocketgamer') ? 'Pocket Gamer'
+                 : url.includes('pocketgamer') ? 'PocketGamer.biz'
                  : feed.name;
         break;
       }
