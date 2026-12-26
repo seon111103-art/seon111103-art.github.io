@@ -1485,6 +1485,13 @@ function shuffle(a) {
   return b;
 }
 
+// 보기 글자 정리: (괄호 설명)과 끝의 이모지·문장부호를 빼서 정답만 티 나지 않게 함
+function choiceLabel(c) {
+  const base = c.replace(/\s*\((?:[^()]|\([^()]*\))*\)\s*/g, '').trim();
+  const label = base.replace(/(?:[0-9#*]\uFE0F?\u20E3|\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|[\u200D\uFE0F\s!?~.])+$/u, '');
+  return label || base || c;
+}
+
 function render() {
   answered = false; usedHintThisQ = false;
   const q = list[idx], total = list.length;
@@ -1515,7 +1522,7 @@ function render() {
     btn.className = 'choice-btn';
     btn.dataset.answer = c;
     btn.dataset.key = i + 1;
-    btn.textContent = c.replace(/\s*\([^)]*\)\s*/g, '').trim();
+    btn.textContent = choiceLabel(c);
     btn.onclick = () => pickChoice(btn, c === q.a);
     box.appendChild(btn);
   });
