@@ -1,0 +1,19 @@
+{
+  "name": "재의 왕관",
+  "short_name": "재의 왕관",
+  "description": "죽은 자를 재로 일으키는 왕관에 맞서는 실시간 부대 전투 스토리 RPG",
+  "id": "/crownofash/",
+  "start_url": "/crownofash/play.html",
+  "scope": "/crownofash/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "theme_color": "#1a0f0a",
+  "background_color": "#110e0c",
+  "lang": "ko",
+  "categories": ["games"],
+  "icons": [
+    {"src": "/crownofash/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/crownofash/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/crownofash/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

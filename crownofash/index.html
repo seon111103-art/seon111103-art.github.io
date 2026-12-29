@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>재의 왕관 — 실시간 부대 전투 스토리 RPG</title>
+<meta name="description" content="죽은 자를 재로 일으키는 왕관. 견습기사 리안과 동료들이 무너진 왕국을 되찾는 실시간 부대 전투 스토리 RPG. 브라우저와 휴대폰에서 무료로 플레이.">
+<meta property="og:title" content="재의 왕관 — 실시간 부대 전투 스토리 RPG">
+<meta property="og:description" content="동료를 모으고, 전직하고, 필살기로 잿빛 군대를 물리쳐라. 무료 플레이.">
+<meta property="og:image" content="https://seon111103-art.github.io/crownofash/ashcrown/key_art.webp">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1a0f0a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --primary:#C9772E;--primary-light:#FBEBDD;--primary-dark:#8A4A14;
+  --bg:#F6F1EC;--card:#fff;--text:#231b14;--sub:#76685c;--border:#EADFD4;
+  --shadow:0 2px 12px rgba(0,0,0,0.08);--shadow-md:0 6px 24px rgba(0,0,0,0.14);
+  --transition:all 0.22s cubic-bezier(.4,0,.2,1);--radius:14px;--radius-lg:20px;
+}
+html.dark{--bg:#110e0c;--card:#1c1714;--text:#f3e9df;--sub:#a8998b;--border:#2e2620;--primary-light:#33251a}
+*{box-sizing:border-box}
+body{margin:0;font-family:Pretendard,-apple-system,'Malgun Gothic',sans-serif;background:var(--bg);color:var(--text);transition:background .25s,color .25s;line-height:1.6}
+a{color:inherit}
+/* 헤더 */
+header{position:relative;color:#fff;text-align:center;background:linear-gradient(160deg,#120a06 0%,#8A4A14 100%);overflow:hidden}
+.hero-img{position:absolute;inset:0;background:url(ashcrown/key_art.webp) center 35%/cover no-repeat;opacity:.75}
+.hero-img::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,10,6,.35) 0%,rgba(18,10,6,.15) 45%,rgba(18,10,6,.85) 100%)}
+.hero{position:relative;padding:64px 18px 18px;max-width:700px;margin:0 auto}
+.hero .emblem{width:84px;height:84px;border-radius:22px;box-shadow:0 0 0 2px rgba(255,211,140,.5),0 8px 30px rgba(0,0,0,.6)}
+.hero h1{margin:14px 0 4px;font-size:44px;letter-spacing:6px;text-shadow:0 0 24px #ff7a2a,0 2px 6px #000}
+.hero .sub{margin:0 0 6px;font-size:15px;opacity:.9}
+.hero .tag{display:inline-block;margin:6px 4px 0;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,211,140,.35);font-size:12px}
+.cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0 8px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:14px 26px;border-radius:var(--radius);font:700 16px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer;transition:var(--transition);border:none}
+.btn-main{background:linear-gradient(160deg,#C9772E,#E8A04E);color:#fff;box-shadow:0 6px 20px rgba(201,119,46,.45)}
+.btn-main:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(201,119,46,.6)}
+.btn-sub{background:rgba(0,0,0,.35);color:#fff;border:2px solid rgba(255,220,170,.55)}
+.btn-sub:hover{background:rgba(201,119,46,.35);border-color:#ffd38c}
+.hint{font-size:12px;opacity:.75;margin:4px 0 0}
+.header-wave{position:relative;display:block;width:100%;height:48px;fill:var(--bg);transition:fill .25s}
+.theme-btn{position:absolute;z-index:2;top:12px;right:14px;width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,.18);font-size:18px;cursor:pointer;transition:var(--transition)}
+.theme-btn:hover{transform:scale(1.08);background:rgba(255,255,255,.3)}
+/* 본문 */
+main{max-width:700px;margin:0 auto;padding:0 16px 30px}
+.card{background:var(--card);border-radius:var(--radius-lg);border:2px solid var(--border);box-shadow:var(--shadow);transition:var(--transition)}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+section{margin-top:26px}
+.section-title{padding-left:14px;position:relative;font-size:20px;margin:0 0 12px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:4px;height:1.1em;border-radius:2px;background:var(--primary)}
+.story{padding:20px 22px;color:var(--sub);font-size:15px}
+.story b{color:var(--text)}
+.story p{margin:0 0 10px}.story p:last-child{margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.hero-card{display:flex;gap:12px;padding:12px;align-items:center}
+.hero-card img{width:76px;height:76px;border-radius:14px;object-fit:cover;flex:none;border:2px solid var(--border)}
+.hero-card h3{margin:0;font-size:17px}
+.hero-card .cls{font-size:12px;color:var(--primary);font-weight:700}
+.hero-card p{margin:3px 0 0;font-size:13px;color:var(--sub);line-height:1.45}
+.foe img{filter:saturate(.8)}
+.foe .cls{color:#e0574a}
+.feat{padding:16px;text-align:left}
+.feat .ic{font-size:28px}
+.feat h3{margin:4px 0 4px;font-size:16px}
+.feat p{margin:0;font-size:13px;color:var(--sub)}
+.chapters{display:flex;flex-direction:column;gap:10px}
+.chap{display:flex;overflow:hidden}
+.chap .th{width:132px;flex:none;background-size:cover;background-position:center}
+.chap .tx{padding:12px 14px}
+.chap .no{font-size:12px;color:var(--primary);font-weight:700}
+.chap h3{margin:0;font-size:16px}
+.chap p{margin:2px 0 0;font-size:13px;color:var(--sub)}
+.chap.locked{opacity:.75}
+.chap.locked .th{filter:grayscale(1) brightness(.6)}
+.ctrl{padding:16px 20px}
+.ctrl h3{margin:0 0 6px;font-size:16px}
+.ctrl ul{margin:0;padding-left:18px;color:var(--sub);font-size:14px;line-height:1.9}
+kbd{background:var(--primary-light);color:var(--text);border:1px solid var(--border);border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-family:inherit;font-size:12px}
+.final{text-align:center;padding:26px 18px;background:linear-gradient(160deg,#1c120c 0%,#8A4A14 100%);color:#fff;border:none}
+.final h2{margin:0 0 6px;font-size:22px}
+.final p{margin:0 0 16px;opacity:.85}
+footer{text-align:center;color:var(--sub);font-size:12px;padding:10px 16px 34px}
+footer a{color:var(--sub);text-decoration:none;margin:0 6px;transition:var(--transition)}
+footer a:hover{color:var(--primary)}
+#installBtn{display:none}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+@media(max-width:400px){
+  .hero h1{font-size:34px;letter-spacing:3px}.hero{padding-top:54px}
+  .chap .th{width:96px}
+  .btn{padding:13px 20px;font-size:15px}
+  .story{font-size:14px}
+}
+</style>
+<script>if(localStorage.getItem('arcadeTheme')==='light')document.documentElement.classList.remove('dark');</script>
+</head>
+<body>
+<header>
+  <div class="hero-img"></div>
+  <button class="theme-btn" id="themeBtn" title="테마 전환">☀️</button>
+  <div class="hero">
+    <img class="emblem" src="icon-192.png" alt="재의 왕관 문양">
+    <h1>재의 왕관</h1>
+    <p class="sub">제1부 · 잿빛 숲의 맹세</p>
+    <span class="tag">⚔ 실시간 부대 전투</span><span class="tag">📖 스토리 RPG</span><span class="tag">🆓 무료</span>
+    <div class="cta">
+      <a class="btn btn-main" href="play.html">▶ 지금 플레이</a>
+      <button class="btn btn-sub" id="installBtn">📲 앱으로 설치</button>
+    </div>
+    <p class="hint" id="hint">PC는 키보드, 휴대폰은 가로 화면 터치로 플레이할 수 있어요.</p>
+  </div>
+  <svg class="header-wave" viewBox="0 0 1440 48" preserveAspectRatio="none"><path d="M0,28 C360,48 1080,8 1440,28 L1440,48 L0,48 Z"/></svg>
+</header>
+
+<main>
+  <section>
+    <h2 class="section-title">이야기</h2>
+    <div class="card story">
+      <p>대륙 서쪽 끝, <b>엘라나 왕국</b>. 십 년 전 선왕이 의문의 죽음을 맞은 뒤, 왕관은 재상 모르겐이 "보관"하고 있다.</p>
+      <p>그리고 올가을, 북쪽에서 잿빛 안개와 함께 정체 모를 군대가 내려오기 시작했다. 베면 피 대신 <b>재가 흩날리는</b> 병사들.</p>
+      <p>변경 마을의 견습기사 <b>리안</b>은 아버지의 일지에 적힌 한 줄을 떠올린다.<br>
+      <b>"재의 왕관이 깨어나면, 죽은 자가 재로 걷는다."</b></p>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="section-title">동료</h2>
+    <div class="grid">
+      <div class="card hero-card"><img src="ashcrown/p_rian.webp" alt="리안" loading="lazy"><div><h3>리안</h3><div class="cls">견습기사 → 성기사 / 검성</div><p>아버지의 검을 물려받은 변경 마을 소년. 돌진 베기로 길을 연다.</p></div></div>
+      <div class="card hero-card"><img src="ashcrown/p_sera.webp" alt="세라" loading="lazy"><div><h3>세라</h3><div class="cls">사냥꾼 → 저격수 / 레인저</div><p>잿빛 안개에 마을을 잃은 숲의 궁수. 멀리서 화살비를 퍼붓는다.</p></div></div>
+      <div class="card hero-card"><img src="ashcrown/p_bron.webp" alt="브론" loading="lazy"><div><h3>브론</h3><div class="cls">도끼전사 → 광전사 / 수호기사</div><p>왕실 근위대 출신의 대장장이. 묵직한 도끼로 적진을 쪼갠다.</p></div></div>
+      <div class="card hero-card"><img src="ashcrown/p_mir.webp" alt="미르" loading="lazy"><div><h3>미르</h3><div class="cls">견습마법사 → 화염술사 / 치유사</div><p>재상의 의식을 목격하고 도망친 왕궁 마법원 견습생.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="section-title">적</h2>
+    <div class="grid">
+      <div class="card hero-card foe"><img src="ashcrown/p_morgen.webp" alt="모르겐" loading="lazy"><div><h3>모르겐</h3><div class="cls">재상</div><p>왕관을 "보관"해 온 재상. 그의 그림자 아래 잿빛 군대가 움직인다.</p></div></div>
+      <div class="card hero-card foe"><img src="ashcrown/p_valt.webp" alt="발트" loading="lazy"><div><h3>발트</h3><div class="cls">흑기사</div><p>폐성을 지키는 검은 갑옷의 기사. 브론의 옛 동료였다.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="section-title">특징</h2>
+    <div class="grid">
+      <div class="card feat"><div class="ic">⚔️</div><h3>실시간 부대 전투</h3><p>한 명을 직접 조종하고, 나머지 동료와 의용병에게 돌격·따라와·대기를 명령하세요.</p></div>
+      <div class="card feat"><div class="ic">💥</div><h3>기술 3개 + 필살기</h3><p>3연타 콤보와 구르기, 영웅마다 기술 3개. 게이지가 차면 컷신과 함께 필살기!</p></div>
+      <div class="card feat"><div class="ic">🛡️</div><h3>전직 시스템</h3><p>레벨 5가 되면 두 갈래 중 하나로 전직. 새 기술과 능력치가 생겨요.</p></div>
+      <div class="card feat"><div class="ic">🗝️</div><h3>숨은 상자·숨은 결말</h3><p>맵 곳곳의 숨은 상자에서 별조각을 찾으면 다른 결말이 열려요.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="section-title">제1부 구성</h2>
+    <div class="chapters">
+      <div class="card chap"><div class="th" style="background-image:url(ashcrown/bg_village.webp)"></div><div class="tx"><div class="no">프롤로그</div><h3>불타는 변경</h3><p>산적 떼가 마을을 덮친 밤, 모든 것이 시작된다.</p></div></div>
+      <div class="card chap"><div class="th" style="background-image:url(ashcrown/bg_forest.webp)"></div><div class="tx"><div class="no">제1장</div><h3>잿빛 숲</h3><p>재가 눈처럼 내린 숲. 쇳소리가 들리는 곳으로.</p></div></div>
+      <div class="card chap"><div class="th" style="background-image:url(ashcrown/bg_fort.webp)"></div><div class="tx"><div class="no">제2장</div><h3>리스강 요새</h3><p>잿빛 깃발이 걸린 요새. 갇힌 포로들을 구하라.</p></div></div>
+      <div class="card chap"><div class="th" style="background-image:url(ashcrown/bg_castle.webp)"></div><div class="tx"><div class="no">제3장</div><h3>폐성 그림홀드</h3><p>무너진 왕좌 앞, 검은 기사가 기다린다.</p></div></div>
+      <div class="card chap locked"><div class="th" style="background-image:url(ashcrown/bg_title.webp)"></div><div class="tx"><div class="no">제2부</div><h3>준비 중</h3><p>이야기는 계속됩니다.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="section-title">조작법</h2>
+    <div class="grid">
+      <div class="card ctrl"><h3>⌨️ PC</h3><ul>
+        <li><kbd>←↑↓→</kbd> / <kbd>WASD</kbd> 이동</li>
+        <li><kbd>J</kbd> 공격(3연타) · <kbd>Space</kbd> 구르기</li>
+        <li><kbd>K</kbd><kbd>U</kbd><kbd>I</kbd> 기술 · <kbd>O</kbd> 필살기</li>
+        <li><kbd>Q</kbd><kbd>E</kbd> 영웅 교체 · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 명령</li>
+      </ul></div>
+      <div class="card ctrl"><h3>📱 휴대폰</h3><ul>
+        <li>가로 화면으로 플레이</li>
+        <li>왼쪽을 끌어서 이동</li>
+        <li>⚔ 공격 · 주변 버튼 구르기·기술·★필살기</li>
+        <li>위쪽 버튼 명령·교체·물약·일시정지</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card final">
+      <h2>왕관이 깨어나기 전에</h2>
+      <p>설치 없이 바로 시작할 수 있어요. 진행 상황은 자동 저장됩니다.</p>
+      <a class="btn btn-main" href="play.html">▶ 모험 시작하기</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <a href="privacy.html">개인정보처리방침</a>·<a href="../arcade/">한판 오락실</a>
+  <div>© 2026 재의 왕관</div>
+</footer>
+
+<script>
+const root=document.documentElement,themeBtn=document.getElementById('themeBtn');
+const syncTheme=()=>themeBtn.textContent=root.classList.contains('dark')?'☀️':'🌙';syncTheme();
+themeBtn.onclick=()=>{root.classList.toggle('dark');localStorage.setItem('arcadeTheme',root.classList.contains('dark')?'dark':'light');syncTheme();};
+// 앱 설치(PWA)
+let deferred=null;const ib=document.getElementById('installBtn');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;ib.style.display='inline-flex';});
+ib.onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;ib.style.display='none';};
+if(/iPhone|iPad/.test(navigator.userAgent))document.getElementById('hint').textContent='아이폰은 공유 버튼 → "홈 화면에 추가"로 앱처럼 설치할 수 있어요.';
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

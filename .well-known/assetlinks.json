@@ -1,28 +1,53 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.gguldanji.app",
-    "sha256_cert_fingerprints": ["45:A3:39:2A:CE:D2:B6:95:63:27:CD:B6:9B:7F:CB:C4:83:74:CF:C0:33:B7:66:7F:39:F5:4A:59:18:8D:BA:15"]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.gguldanji.app",
+      "sha256_cert_fingerprints": [
+        "45:A3:39:2A:CE:D2:B6:95:63:27:CD:B6:9B:7F:CB:C4:83:74:CF:C0:33:B7:66:7F:39:F5:4A:59:18:8D:BA:15"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.windholiday.app",
+      "sha256_cert_fingerprints": [
+        "E1:3C:2B:AF:68:C5:78:96:75:A9:6E:3B:79:CF:7C:6C:AE:AF:29:97:28:9F:1E:4F:B3:BB:2A:7A:72:8C:34:7D",
+        "D5:0B:F5:6C:99:C2:95:76:C4:C1:C3:45:F3:B2:87:62:AF:7C:28:AA:5C:FA:85:AE:22:49:55:03:86:37:32:3A"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.munsilquiz.app",
+      "sha256_cert_fingerprints": [
+        "B9:5E:4C:8E:93:BA:DE:05:E7:92:F1:76:26:A8:1D:C5:0F:ED:0B:61:39:16:FB:F7:D0:1A:A5:ED:3E:C1:F6:77",
+        "7E:55:FD:93:0C:6E:91:60:6D:AF:39:78:C5:73:EB:C3:FD:B5:FB:CD:BD:AD:4E:F6:27:CA:13:F7:FC:03:B3:41"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.crownofash.game",
+      "sha256_cert_fingerprints": [
+        "D9:36:C4:59:17:64:6A:42:53:B0:B5:E5:64:16:65:C6:83:3E:C1:4D:DD:F4:AB:8F:04:76:00:39:57:2B:9A:B3"
+      ]
+    }
   }
-},{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.windholiday.app",
-    "sha256_cert_fingerprints": [
-      "E1:3C:2B:AF:68:C5:78:96:75:A9:6E:3B:79:CF:7C:6C:AE:AF:29:97:28:9F:1E:4F:B3:BB:2A:7A:72:8C:34:7D",
-      "D5:0B:F5:6C:99:C2:95:76:C4:C1:C3:45:F3:B2:87:62:AF:7C:28:AA:5C:FA:85:AE:22:49:55:03:86:37:32:3A"
-    ]
-  }
-},{
-  "relation": ["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.munsilquiz.app",
-    "sha256_cert_fingerprints": [
-      "B9:5E:4C:8E:93:BA:DE:05:E7:92:F1:76:26:A8:1D:C5:0F:ED:0B:61:39:16:FB:F7:D0:1A:A5:ED:3E:C1:F6:77",
-      "7E:55:FD:93:0C:6E:91:60:6D:AF:39:78:C5:73:EB:C3:FD:B5:FB:CD:BD:AD:4E:F6:27:CA:13:F7:FC:03:B3:41"
-    ]
-  }
-}]
+]
