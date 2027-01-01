@@ -703,8 +703,11 @@ function enter(i,snap){S.pi=i;PN=PAGES[S.page].panels[i];S.bi=0;S.inT=0;
  else{S.mode='leap';S.leapT=0;const from=hero?{x:hero.px,y:hero.py}:{x:PN.x+40,y:PN.y-140};S.from=from;if(!hero)hero=ent('hero',0,0);hero.state='idle'}
  if(snap){const c=camT();Object.assign(S.cam,c)}
  document.body.classList.toggle('act',PN.t==='act')}
+/* 상자: 칸마다 0~2개를 아무 자리에나. 왕 칸은 1개, 빈 칸이 두 번 이어지지는 않음 */
+function putBoxes(){if(!PN.box.length)return;const n=PN.boss?1:!S.noBox&&Math.random()<.5?0:Math.random()<.6?1:2,at=[];S.noBox=!n;
+ for(let i=0,t=0;i<n&&t<60;t++){const x=rnd(90,PN.w-90),z=rnd(350,PN.h-40);if(Math.abs(x-150)<130||at.some(q=>Math.abs(q-x)<220))continue;at.push(x);S.ents.push(ent('box',x,z));i++}}
 function beginAct(){S.mode='act';const h=hero;S.ents=[h];h.x=150;h.z=PN.h-90;h.y=0;h.vx=h.vy=h.vz=0;h.face=1;h.hp=S.hp;h.dmg=(1+(S.lv-1)*.03)*(1+tr('pow')*.12+rk('pow'));h.sp=3.5*(1+tr('spd')*.08+rk('spd'));h.sp0=h.sp;h.dm0=h.dmg;S.itN=S.itC=0;S.lanes=[];S.foam=[];S.ev=0;S.jolt=0;h.state='idle';h.inv=60;S.lets=[];S.shots=[];S.waves=[];S.drops=[];S.hint=PN.hint?420:0;S.wave=0;S.clear=false;S.combo=0;S.say=[];bgmOn=true;
- PN.box.forEach(b=>S.ents.push(ent('box',b[0],b[1]+40)));spawn();
+ putBoxes();spawn();
  const e=S.ents.find(q=>q.ai);say(e,PN.say[0],110);say(h,PN.say[1],110,95);
  if(!S.page&&S.pi===2)S.tip=1100;snd.heavy();S.shake=10}
 function spawn(){const w=PN.waves[S.wave++];w.forEach((k,i)=>{const right=S.wave===1||i%2===0;const e=ent(k,right?PN.w+40+i*50:-40-i*50,rnd(345,PN.h-40));e.face=right?-1:1;e.enter=true;if(PN.bg==='lift'){e.enter=false;e.x=clamp(hero.x+(i%2?-1:1)*rnd(220,480),120,PN.w-120);e.y=430+i*90;e.state='air';e.bounced=true}S.ents.push(e)})}
