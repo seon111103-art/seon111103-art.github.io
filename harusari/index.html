@@ -83,6 +83,14 @@ body.low #hint span{font-size:13px;padding:3px 8px}body.low #hint [data-h=jump]{
 #nite:hover{background:#3b3847}body.open7.title:not(.make) #nite{display:block}
 #kko:hover{background:#fff}body.kakao.title:not(.make) #kko{display:block}
 @media(orientation:landscape){#kko{left:auto;right:10px;margin:0;top:10px;max-width:140px;font-size:15px;padding:8px 10px}#nite{left:auto;right:10px;margin:0;bottom:10px;max-width:170px;font-size:16px}}
+#rule{display:none;position:fixed;inset:0;z-index:9;overflow-y:auto;touch-action:pan-y;background:rgba(23,20,28,.82);padding:12px;color:var(--ink);font-family:'Gothic A1','Malgun Gothic',sans-serif}
+body.rule #rule{display:flex}
+#rule>div{margin:auto;width:min(620px,100%);background:var(--paper);border:6px solid var(--ink);padding:16px 20px 18px}
+#rule h1{margin:0 0 8px;font:400 clamp(24px,5vw,38px)/1.1 'Black Han Sans',sans-serif;color:var(--red)}
+#rule ol{margin:0 0 14px;padding-left:1.4em;font-weight:700;font-size:17px;line-height:1.5;word-break:keep-all}#rule li{margin-bottom:5px}
+#rule button{display:block;width:100%;padding:12px;background:var(--red);border:4px solid var(--ink);color:#fff;font:400 22px 'Black Han Sans',sans-serif;cursor:pointer;transition:transform .15s}#rule button:hover{transform:translateY(-1px)}#rule button:focus-visible{outline:5px solid #2c6fb5}
+@media(max-height:340px){#rule>div{padding:8px 14px 10px}#rule h1{font-size:21px;margin-bottom:4px}#rule ol{font-size:14px;line-height:1.35;margin-bottom:7px}#rule li{margin-bottom:2px}#rule button{padding:7px;font-size:18px}}
+#ruleBtn{display:none;position:fixed;right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;padding:8px 12px;border:3px solid var(--ink);background:#fffaf0;color:var(--ink);font:400 14px/1.2 'Black Han Sans',sans-serif;cursor:pointer;transition:background .15s}#ruleBtn:hover{background:var(--yel)}body.act.pause #ruleBtn{display:block}
 
 </style>
 </head>
@@ -92,6 +100,8 @@ body.low #hint span{font-size:13px;padding:3px 8px}body.low #hint [data-h=jump]{
 <div id="btns"><button class="b" id="bA">공격</button><button class="b" id="bK">차기</button><button class="b" id="bJ">점프</button><button class="b" id="bD">구르기</button><button class="b" id="bS">필살</button></div>
 <div id="hint"><span data-h="move">여기를 끌면 이동</span><span data-h="jump">위로 밀면 점프</span><span data-h="atk">톡 치면 주먹</span><span data-h="kick">옆으로 밀면 차기</span><span data-h="dodge">아래로 밀면 구르기</span></div></div>
 <button id="ctl"></button>
+<button id="ruleBtn">안전수칙</button>
+<div id="rule" role="dialog" aria-modal="true" aria-labelledby="ruleT"><div><h1 id="ruleT">출근 전 안전수칙</h1><ol><li>이 게임의 싸움은 만화입니다. 현실의 부장님께는 쓰지 마세요.</li><li>번쩍이는 장면이 있습니다. 눈이 불편하면 바로 쉬세요.</li><li>한 시간 일했으면 10분은 쉬세요.</li></ol><button id="ruleOk">확인했습니다</button></div></div>
 <button id="nite">끝없는 야근</button>
 <button id="kko">카카오톡 창이라 화면이 좁아요. 눌러서 넓게 열기</button>
 <div id="make"><form autocomplete="off"><h1>오늘 출근할 사람</h1><canvas id="pv" aria-label="내 캐릭터 미리 보기"></canvas><div>
@@ -675,7 +685,14 @@ function flipFull(){if(document.fullscreenElement||document.webkitFullscreenElem
 if(/KAKAOTALK/i.test(navigator.userAgent))document.body.classList.add('kakao');document.body.classList.add('title');
 document.getElementById('kko').onclick=()=>{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href.split('#')[0])};
 /* 안드로이드 앱의 뒤로 가기: 싸우는 중이면 멈춤 */
-window.appBack=()=>{if(S.mode==='act'&&!S.pause){S.pause=true;return true}if(S.mode==='make'){nmEl.blur();document.body.classList.remove('make');S.mode='title';document.body.classList.add('title');return true}return false};
+/* 안전수칙: 처음 한 번, 그다음은 잠깐 멈춤 화면에서 */
+const rOk=document.getElementById('ruleOk'),rBtn=document.getElementById('ruleBtn'),ruleOn=()=>document.body.classList.contains('rule');let ruleT=0;
+function openRule(){ruleT=performance.now();document.body.classList.add('rule');rBtn.blur();rOk.focus({preventScroll:true})}
+function closeRule(){if(performance.now()-ruleT<450)return;document.body.classList.remove('rule');rOk.blur();store.set('rule','1')}
+rOk.onclick=()=>{audio();closeRule()};rBtn.onclick=openRule;
+addEventListener('keydown',e=>{if(!ruleOn())return;e.stopImmediatePropagation();e.preventDefault();if(!e.repeat&&['Enter','Space','Escape','KeyJ','KeyZ'].includes(e.code))closeRule()},true);
+if(!TEST&&!store.get('rule'))openRule();
+window.appBack=()=>{if(ruleOn()){closeRule();return true}if(S.mode==='act'&&!S.pause){S.pause=true;return true}if(S.mode==='make'){nmEl.blur();document.body.classList.remove('make');S.mode='title';document.body.classList.add('title');return true}return false};
 window.appSleep=v=>{if(v)dispatchEvent(new Event('blur'));if(AC)v?AC.suspend():AC.resume()};
 const want=(a,n=9)=>{if(buf[a]!==undefined&&S.t-buf[a]<=n){buf[a]=-99;return true}return false};
 /* ───────── 흐름 ───────── */
