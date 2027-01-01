@@ -1047,7 +1047,7 @@ function poseOf(e){if(e.kind==='box')return;let p,k=.3;const t=S.t+e.seed;
 /* ───────── 화면 ───────── */
 function camT(){const p=PN;if(S.mode==='title')return{x:780,y:470,s:Math.min(W/1640,H/900)};
  if(p.t==='story'){const s=Math.min(W*.94/p.w,H*.86/p.h,1.7);return{x:p.x+p.w/2,y:p.y+p.h/2,s}}
- if(isTouch()&&W>H&&H<520){const s=Math.min(H/405,W/640),vw=W/s,hx=S.mode==='leap'?p.x+150:p.x+(hero?hero.x+hero.face*40:0),m=vw*.27,lo=p.x-26+vw/2-m,hi=p.x+p.w+26-vw/2+m;return{x:lo<hi?clamp(hx,lo,hi):hx,y:p.y+p.h+12-H/s/2,s}}
+ if(isTouch()&&W>H&&H<520){const s=Math.max(Math.min(H/590,W/860),Math.min(H/405,W/640,.52)),vw=W/s,hx=S.mode==='leap'?p.x+150:p.x+(hero?hero.x+hero.face*40:0),m=vw*(swOn()?.15:.2),lo=p.x-26+vw/2-m,hi=p.x+p.w+26-vw/2+m;return{x:lo<hi?clamp(hx,lo,hi):hx,y:p.y+p.h+12-H/s/2,s}}
  const portrait=H>W,s=portrait?W/620:Math.min(H/(p.h+66),W/660),vw=W/s;let hx=S.mode==='leap'?p.x+150:p.x+(hero?hero.x+hero.face*60:0);
  const lo=p.x-26+vw/2,hi=p.x+p.w+26-vw/2;return{x:lo<hi?clamp(hx,lo,hi):p.x+p.w/2,y:p.y+p.h/2-(portrait?0:14)+(portrait?60/s:0),s}}
 function bubble(g,who,t,x,y,tx,ty,sz=30,pop=1){if(typeof t==='function')t=t();const L=t.split('\n');g.save();g.translate(x,y);g.scale(pop,pop);g.font=`900 ${sz}px ${TXTF}`;const w=Math.max(...L.map(l=>g.measureText(l).width))/2+sz*.8,h=L.length*sz*.66+sz*.55;
