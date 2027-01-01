@@ -104,7 +104,7 @@ body.rule #rule{display:flex}
 <div id="btns"><button class="b" id="bA">공격</button><button class="b" id="bK">차기</button><button class="b" id="bJ">점프</button><button class="b" id="bD">구르기</button><button class="b" id="bS">필살</button></div>
 <div id="hint"><span data-h="move">여기를 끌면 이동</span><span data-h="jump">위로 밀면 점프</span><span data-h="atk">톡 치면 주먹</span><span data-h="kick">옆으로 밀면 차기</span><span data-h="dodge">아래로 밀면 구르기</span></div></div>
 <button id="setBtn">환경설정</button>
-<div id="set" role="dialog" aria-modal="true" aria-labelledby="setT"><div><h1 id="setT">환경설정</h1><fieldset><legend>게임 노래</legend><div class="seg" data-v="vm"></div></fieldset><fieldset><legend>게임 효과음</legend><div class="seg" data-v="vs"></div></fieldset><fieldset><legend>직장인 기합·비명</legend><div class="seg" data-v="vc"></div></fieldset><button id="ctl"></button><button id="ruleBtn">안전수칙 보기</button><button id="setOk">닫기</button></div></div>
+<div id="set" role="dialog" aria-modal="true" aria-labelledby="setT"><div><h1 id="setT">환경설정</h1><fieldset><legend>게임 노래</legend><div class="seg" data-v="vm"></div></fieldset><fieldset><legend>게임 효과음</legend><div class="seg" data-v="vs"></div></fieldset><fieldset><legend>기술·넘어지는 소리</legend><div class="seg" data-v="vc"></div></fieldset><button id="ctl"></button><button id="ruleBtn">안전수칙 보기</button><button id="setOk">닫기</button></div></div>
 <div id="rule" role="dialog" aria-modal="true" aria-labelledby="ruleT"><div><h1 id="ruleT">출근 전 안전수칙</h1><ol><li>이 게임의 싸움은 만화입니다. 현실의 부장님께는 쓰지 마세요.</li><li>번쩍이는 장면이 있습니다. 눈이 불편하면 바로 쉬세요.</li><li>한 시간 일했으면 10분은 쉬세요.</li></ol><button id="ruleOk">확인했습니다</button></div></div>
 <button id="nite">끝없는 야근</button>
 <button id="kko">카카오톡 창이라 화면이 좁아요. 눌러서 넓게 열기</button>
@@ -128,20 +128,17 @@ addEventListener('resize',resize);resize();
 const store={get(k){try{return localStorage.getItem('threejob2_'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('threejob2_'+k,v)}catch(e){}}};
 /* ───────── 소리 ───────── */
 if(store.get('ver')!=='7'){const q=+store.get('page')||0;if(q>3||(q===3&&store.get('shop')!=='1'))store.set('page',q+1);store.set('ver','7')}
-const VOL={vm:[0,.5,1,1.5],vs:[0,.45,1,1.3],vc:[0,.5,1,1.5]},lv=k=>{const v=store.get(k);return v!==null&&/^[0-3]$/.test(v)?+v:2},vol={vm:lv('vm'),vs:lv('vs'),vc:lv('vc')},sv=()=>VOL.vs[vol.vs]*SB;let SB=1;
+const VOL={vm:[0,.5,1,1.5],vs:[0,.45,1,1.3],vc:[0,.5,1,1.5]},lv=k=>{const v=store.get(k);return v!==null&&/^[0-3]$/.test(v)?+v:2},vol={vm:lv('vm'),vs:lv('vs'),vc:lv('vc')},sv=()=>(SK?VOL.vc[vol.vc]:VOL.vs[vol.vs])*SB;let SB=1,SK=0;
 let AC=null,mute=store.get('mute')==='1',bgmOn=false,step16=0,nextT=0;
 function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
-function noise(d,f,v,t=0,type='lowpass'){if(!AC||mute||!vol.vs)return;v*=sv();const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;q.type=type;q.frequency.value=f;g.gain.value=v;s.connect(q).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
-function tone(f0,f1,d,v,type='square',t=0){if(!AC||mute||!vol.vs)return;v*=sv();const o=AC.createOscillator(),g=AC.createGain(),T=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f0,T);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),T+d);g.gain.setValueAtTime(v,T);g.gain.exponentialRampToValueAtTime(.001,T+d);o.connect(g).connect(AC.destination);o.start(T);o.stop(T+d)}
-let pageT=-9,voiceT=-9;
+function noise(d,f,v,t=0,type='lowpass'){if(!AC||mute||!sv())return;v*=sv();const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;q.type=type;q.frequency.value=f;g.gain.value=v;s.connect(q).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+function tone(f0,f1,d,v,type='square',t=0){if(!AC||mute||!sv())return;v*=sv();const o=AC.createOscillator(),g=AC.createGain(),T=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f0,T);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),T+d);g.gain.setValueAtTime(v,T);g.gain.exponentialRampToValueAtTime(.001,T+d);o.connect(g).connect(AC.destination);o.start(T);o.stop(T+d)}
+let pageT=-9;
 /* 바람 소리: 서서히 커졌다 작아져서 '탁' 하지 않음 */
-function whoosh(d,f0,f1,v,t=0,Q=.9){if(!AC||mute||!vol.vs)return;const T=AC.currentTime+t,n=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain(),b=AC.createBuffer(1,AC.sampleRate*d|0,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;n.buffer=b;q.type='bandpass';q.Q.value=Q;q.frequency.setValueAtTime(f0,T);q.frequency.exponentialRampToValueAtTime(f1,T+d);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v*sv(),T+d*.4);g.gain.linearRampToValueAtTime(0,T+d);n.connect(q).connect(g).connect(AC.destination);n.start(T)}
-/* 목소리: 입 모양(울림 두 개)을 흉내 낸 기합과 비명 */
-const VOW={a:[820,1250],o:[520,900],u:[380,1150]},PIT={mini:290,blob:150,mail:150,bomb:170,pole:135,guard:120,thug:125,brute:84};
-function voice(f,d,v,w,w2){const T=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter(),k=v*VOL.vc[vol.vc];o.type='sawtooth';o.frequency.setValueAtTime(f[0],T);o.frequency.linearRampToValueAtTime(f[1],T+d*.25);o.frequency.linearRampToValueAtTime(f[2],T+d);l.type='lowpass';l.frequency.value=2600;g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(k,T+.025);g.gain.setValueAtTime(k,T+d*.5);g.gain.linearRampToValueAtTime(0,T+d);
- for(const i of[0,1]){const q=AC.createBiquadFilter(),h=AC.createGain();q.type='bandpass';q.Q.value=5;h.gain.value=i?.55:1;q.frequency.setValueAtTime(VOW[w][i],T);q.frequency.linearRampToValueAtTime(VOW[w2||w][i],T+d*.7);o.connect(q).connect(h).connect(l)}l.connect(g).connect(AC.destination);o.start(T);o.stop(T+d+.02)}
-function shout(why,e){if(!AC||mute||!vol.vc||AC.currentTime-voiceT<(e.kind==='hero'?.1:.22))return;voiceT=AC.currentTime;const h=e.kind==='hero',p=(h?S.ch.g?255:165:PIT[e.kind]||92)*rnd(.93,1.08),v=h?.7:.52;
- if(why==='skill')voice([p*1.05,p*1.5,p*1.15],.3,v,'a');else if(why==='hit')voice([p*1.25,p*1.1,p*.85],.15,v*.8,'u');else if(why==='fly')voice([p*1.2,p*1.75,p*1.05],.38,v,'u','a');else voice([p*1.3,p*1.1,p*.55],.6,v*.85,'a','o')}
+function whoosh(d,f0,f1,v,t=0,Q=.9){if(!AC||mute||!sv())return;const T=AC.currentTime+t,n=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain(),b=AC.createBuffer(1,AC.sampleRate*d|0,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;n.buffer=b;q.type='bandpass';q.Q.value=Q;q.frequency.setValueAtTime(f0,T);q.frequency.exponentialRampToValueAtTime(f1,T+d);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v*sv(),T+d*.4);g.gain.linearRampToValueAtTime(0,T+d);n.connect(q).connect(g).connect(AC.destination);n.start(T)}
+/* 기술·넘어지는 소리는 환경설정에서 따로 조절 */
+function playSkill(k){SB=1.8;SK=/^(rocket|tornado|spc|ride|copy|rise|pound)$/.test(k)?1:0;const ok=snd.skill(k);SB=1;SK=0;return ok}
+function fallSnd(e,b){SK=1;b?snd.bounce():snd.fall(e);SK=0}
 const snd={
  fall(e){const k=e&&(e.kind==='brute'||BOSS[e.kind])?1.5:1;tone(95/k,36,.2*k,.45,'sine');noise(.16*k,420,.5);noise(.09,900,.12,.09*k)},
  bounce(){tone(120,60,.1,.22,'sine');noise(.08,500,.22)},
@@ -151,10 +148,10 @@ const snd={
   else if(k==='spc'){whoosh(1,300,2600,.26);for(let i=0;i<14;i++)whoosh(.07,1800+(i%4)*500,3800,.16,.05+i*.065);tone(130,520,.5,.13,'triangle')}
   else if(k==='ride'){for(let i=0;i<9;i++)tone(62+i*9,92+i*11,.17,.15,'triangle',i*.14);whoosh(1.3,180,900,.3);for(const t of[.05,.24]){tone(494,494,.13,.06,'triangle',t);tone(622,622,.13,.06,'triangle',t)}}
   else if(k==='copy'){[523,659,784,1047].forEach((f,i)=>tone(f,f,.2,.09,'triangle',i*.07));whoosh(.35,2600,700,.22)}
-  else if(k==='dash'||k==='dash2'){whoosh(.3,300,1500,.34);tone(150,90,.2,.12,'triangle')}
+  else if(k==='dash'||k==='dash2'){whoosh(.3,500,1900,.3)}
   else if(k==='rise'){whoosh(.3,500,3000,.32);tone(220,660,.24,.12,'triangle')}
   else if(k==='pound'){tone(780,190,.24,.12,'triangle');whoosh(.24,2400,500,.24)}
-  else if(k==='k2'||k==='kick'||k==='j4'){whoosh(.22,500,2100,.3);tone(200,330,.13,.08,'triangle')}
+  else if(k==='k2'||k==='kick'||k==='j4'){whoosh(.2,900,2600,.24)}
   else if(k==='j5')whoosh(.26,1400,500,.28);
   else return false;return true},horn(){tone(392,392,.16,.12,'square');tone(494,494,.16,.1,'square');tone(392,392,.3,.12,'square',.22);tone(494,494,.3,.1,'square',.22)},
  swing(){noise(.12,1800,.12,0,'bandpass')},hit(){noise(.1,1400,.5);tone(190,60,.1,.3,'triangle')},
@@ -743,7 +740,7 @@ function closeRule(){if(performance.now()-ruleT<450)return;document.body.classLi
 rOk.onclick=()=>{audio();closeRule()};rBtn.onclick=openRule;
 /* 환경설정: 노래·효과음 크기, 조작, 안전수칙 */
 const setEl=document.getElementById('set'),setBtn=document.getElementById('setBtn'),setOk=document.getElementById('setOk'),setOn=()=>document.body.classList.contains('set');let setT=0,tryT=0;
-function drawSet(){for(const q of setEl.querySelectorAll('.seg')){const k=q.dataset.v;q.textContent='';['끄기','작게','보통','크게'].forEach((t,i)=>{const l=document.createElement('label'),n=document.createElement('input'),p=document.createElement('span');n.type='radio';n.name=k;n.value=i;n.checked=(mute?0:vol[k])===i;p.textContent=t;n.onchange=()=>{audio();setVol(k,i);if(k==='vs')snd.skill('rocket');else if(k==='vc')shout('skill',{kind:'hero'});else tryT=i?performance.now()+6000:0};l.append(n,p);q.append(l)})}}
+function drawSet(){for(const q of setEl.querySelectorAll('.seg')){const k=q.dataset.v;q.textContent='';['끄기','작게','보통','크게'].forEach((t,i)=>{const l=document.createElement('label'),n=document.createElement('input'),p=document.createElement('span');n.type='radio';n.name=k;n.value=i;n.checked=(mute?0:vol[k])===i;p.textContent=t;n.onchange=()=>{audio();setVol(k,i);if(k==='vs')snd.heavy();else if(k==='vc')playSkill('rocket');else tryT=i?performance.now()+6000:0};l.append(n,p);q.append(l)})}}
 function openSet(){audio();setT=performance.now();drawSet();document.body.classList.add('set');setBtn.blur();setOk.focus({preventScroll:true});setEl.scrollTop=0}
 function closeSet(){if(performance.now()-setT<350)return;tryT=0;document.body.classList.remove('set');document.activeElement?.blur()}
 setBtn.onclick=openSet;setOk.onclick=closeSet;
@@ -824,7 +821,7 @@ const MV={
  slam:{d:50,a:4,b:9,r:108,dm:15,kx:9,ky:6,p:['slam1','slam1'],hv:1,ring:1},
  rush:{d:44,a:2,b:32,r:72,dm:12,kx:9,ky:6,p:['charge','charge'],fw:11,hv:1},
  b1:{d:16,a:3,b:7,r:84,dm:6,kx:3,ky:0,p:['punch','punch'],fw:5,nx:'b2'},b2:{d:18,a:4,b:8,r:88,dm:6,kx:3,ky:0,p:['kick0','kick1'],fw:4,nx:'b3'},b3:{d:40,a:6,b:11,r:96,dm:10,kx:11,ky:6,p:['up0','up1'],fw:4,hv:1,arc:2}};
-function go(e,mv){e.state='atk';e.mv=MV[mv];e.mn=mv;e.t=0;e.hitset=new Map();if(e.kind==='hero'){SB=1.8;const ok=snd.skill(mv);SB=1;if(!ok)snd.swing();if(!e.clone&&(['rocket','tornado','spc','ride','copy','pound','rise'].includes(mv)||['j4','kick','k2','dash','dash2'].includes(mv)&&Math.random()<.4))shout('skill',e)}else if(mv!=='rush')snd.swing()}
+function go(e,mv){e.state='atk';e.mv=MV[mv];e.mn=mv;e.t=0;e.hitset=new Map();if(e.kind==='hero'){if(!playSkill(mv))snd.swing();}else if(mv!=='rush')snd.swing()}
 const PAY={guard:16,blob:10,mini:5,mail:14,bomb:10,crowd:50,card:80,thug:12,pole:14,brute:30,meet:60,star:70,guest:75,party:75,boss:130};
 function pay(n,e,why=''){if(S.endless)return;if(n>0&&S.it.card>0)n*=2;S.won=Math.max(0,S.won+n);S.payT=20;S.fx.push({k:'pay',t:why+(n>0?'+':'-')+won(Math.abs(n)),x:e.x,y:e.z-e.y-60,t0:0,d:60,c:n>0?YEL:'#ff8a7a'})}
 const foes=()=>S.ents.filter(e=>e.ai&&e.state!=='dead');
@@ -859,7 +856,7 @@ function hurt(t,dm,dir,kx,ky,o={}){
  if(H0&&S.it.hat>0){S.it.hat--;t.inv=36;word(S.it.hat?'깡!':'안전모 깨짐!',t.x,t.z,180,true);snd.wall();S.stop=6;return false}
  if(t.kind==='hero'&&has('thick'))dm*=.75;t.hp-=dm;again(t);t.flash=5;t.face=dir?-dir:t.face;
 
- if(H0){snd.hurt();if(!o.hv)shout('hit',t);PN.bg==='bills'?pay(-18,t,'이자까지 '):pay(-9,t,'치료비 ');S.combo=0;S.shake=Math.max(S.shake,o.hv?10:5);S.hp=t.hp}
+ if(H0){snd.hurt();PN.bg==='bills'?pay(-18,t,'이자까지 '):pay(-9,t,'치료비 ');S.combo=0;S.shake=Math.max(S.shake,o.hv?10:5);S.hp=t.hp}
  else{S.combo++;S.comboT=110;S.sp=Math.min(100,S.sp+(o.spc?0:dm*.5*(1+tr('spg')*.25+rk('spg'))))}
  const dead=t.hp<=0;let fl=ky>0||dead||t.y>0;
  if(t.poise!==undefined&&ST[t.kind].poise&&!dead){t.poise-=dm;if(t.poise>0){if(t.state!=='atk'&&t.state!=='wind'){t.vx=dir*1.2}star(t.x-dir*14,t.z-t.y-90,26);return true}t.poise=ST[t.kind].poise;if(BOSS[t.kind])t.broke=1}
@@ -893,7 +890,7 @@ function physics(e){
  e.z=clamp(e.z,322,PN.h-18)}
 function common(e){e.t++;if(e.inv>0)e.inv--;if(e.flash>0)e.flash--;
  if(e.state==='hurt'){if(e.t>(e.ai?22:16)){e.state='idle';if(!e.ai)e.inv=14;else e.cd=rnd(10,40)}}
- else if(e.state==='air'){if(e.land){dust(e.x,e.z);if(e.t>6&&!e.bounced&&Math.abs(e.vx)>3){e.bounced=true;e.vy=3.6;e.y=.1;snd.bounce()}else{e.bounced=false;e.vx*=.3;snd.fall(e);e.state=e.hp<=0?'dead':'down';e.t=0}}}
+ else if(e.state==='air'){if(e.land){dust(e.x,e.z);if(e.t>6&&!e.bounced&&Math.abs(e.vx)>3){e.bounced=true;e.vy=3.6;e.y=.1;fallSnd(e,1)}else{e.bounced=false;e.vx*=.3;fallSnd(e);e.state=e.hp<=0?'dead':'down';e.t=0}}}
  else if(e.state==='down'){if(e.t>(e.ai?34:20)){e.state='idle';e.t=0;e.inv=e.ai?12:50;if(e.broke){e.broke=0;e.cd=20}}}
  e.land=false}
 function cloneStep(c){c.t++;c.inv=99;if(--c.life<=0||S.clear){c.state='dead';c.gone=true;dust(c.x,c.z,8);return}
@@ -1013,7 +1010,7 @@ function stepAct(){
  if(S.clear&&S.clearT>=50&&S.pick>0&&hero.hp>0&&!lastAct()){openLevel();return}
  S.t++;S.play++;
  if(S.comboT>0&&--S.comboT===0)S.combo=0;if(S.tip>0)S.tip--;
- for(const e of S.ents){if(e.kind==='hero')heroStep(e);else if(e.ai)aiStep(e);else e.t++;if(e.kind!=='box')physics(e);if(e.kind!=='box'&&!e.clone&&e.os!==e.state){if(e.state==='air')shout(e.hp<=0?'die':'fly',e);else if(e.state==='dead'&&e.os!=='air'&&e.os!=='down'&&e.kind!=='bomb')shout('die',e);e.os=e.state}poseOf(e);if(e.kind==='hero'&&e.hp<=0&&e.state==='dead'){S.mode='dead';S.deadT=0;S.it={};if(S.endless){const b=+store.get('night')||0;S.newNight=S.floor>b;if(S.newNight)store.set('night',S.floor)}S.hp=0;bgmOn=false;return}}
+ for(const e of S.ents){if(e.kind==='hero')heroStep(e);else if(e.ai)aiStep(e);else e.t++;if(e.kind!=='box')physics(e);poseOf(e);if(e.kind==='hero'&&e.hp<=0&&e.state==='dead'){S.mode='dead';S.deadT=0;S.it={};if(S.endless){const b=+store.get('night')||0;S.newNight=S.floor>b;if(S.newNight)store.set('night',S.floor)}S.hp=0;bgmOn=false;return}}
  S.ents=S.ents.filter(e=>!e.gone);if(PN.lay||PN.ev)mapEvents();hazards();if(S.mode!=='act')return;
  for(const l of S.lets){l.t++;if(l.st==='pop'){l.y+=l.vy;l.vy-=.6;l.x+=l.vx||0;if(l.y<=0){l.y=0;l.st='ground';l.t=0;snd.pop()}}
   else if(l.st==='ground'){if(l.t>(l.food?900:l.it?480:620))l.gone=true}
@@ -1206,7 +1203,7 @@ function tick(){
  const c=camT(),k=S.mode==='act'?.12:.1;S.cam.x=lerp(S.cam.x,c.x,k);S.cam.y=lerp(S.cam.y,c.y,k);S.cam.s=lerp(S.cam.s,c.s,k)}
 let last=0,acc=0;
 function loop(t){requestAnimationFrame(loop);if(window.__hold)return;acc+=Math.min(80,t-last);last=t;let n=0;while(acc>=16.667&&n<5){tick();acc-=16.667;n++}music();render()}
-if(TEST)window.G={snd,shout,SONG,musicBus,playStep,music,get ac(){return AC},S,tick,render,advance,startGame,held,buf,press,PAGES,foes,enter,openPage,SKILL,openShop,leaveShop,openLevel,startNight,nextFloor,openFree,hurt,HS,dropItem,takeItem,ITEM,TRAIT,cardsEl,openMake,call,nick,ent,has,get hero(){return hero},get PN(){return PN}};
+if(TEST)window.G={snd,SONG,musicBus,playStep,music,get ac(){return AC},S,tick,render,advance,startGame,held,buf,press,PAGES,foes,enter,openPage,SKILL,openShop,leaveShop,openLevel,startNight,nextFloor,openFree,hurt,HS,dropItem,takeItem,ITEM,TRAIT,cardsEl,openMake,call,nick,ent,has,get hero(){return hero},get PN(){return PN}};
 // 글꼴에 쓰는 글자를 먼저 불러온 뒤 시작
 const sample=[...new Set(document.scripts[0].textContent.match(/[가-힣0-9!?%·()+]/g))].join('');
 Promise.race([Promise.all([document.fonts.load("40px 'Black Han Sans'",sample),document.fonts.load("900 30px 'Gothic A1'",sample)]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(()=>requestAnimationFrame(t=>{last=t;loop(t)}));
