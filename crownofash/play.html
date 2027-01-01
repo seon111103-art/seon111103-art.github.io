@@ -70,7 +70,32 @@ body.play .tc{display:block;position:absolute;inset:0;pointer-events:none;-webki
 .tc .rotate{display:none;position:absolute;inset:0;background:rgba(10,7,5,.92);color:#ffe2b8;font-size:18px;font-weight:700;align-items:center;justify-content:center;text-align:center;pointer-events:auto}
 @media(orientation:portrait){body.play .tc .rotate{display:flex}}
 @media(max-width:400px){header h1{font-size:23px}header p{font-size:13px}.info ul{font-size:13px}}
+/* ===== 2027-01 화면 새 디자인: 마도 기술 ===== */
+:root{--primary:#1597c4;--primary-light:#e2f4fb;--primary-dark:#0d6a8c;--bg:#eef2f8;--card:#fff;--text:#121a2b;--sub:#5b6a84;--border:#d9e1ee;--radius:12px;--radius-lg:16px}
+html.dark{--bg:#070b16;--card:#0f1628;--text:#e8f0ff;--sub:#93a4c2;--border:#1e2a45;--primary:#5ee7ff;--primary-light:#11273a}
+body{font-family:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+header{background:linear-gradient(160deg,#050814 0%,#112a4a 100%);padding:18px 60px 16px;border-bottom:1px solid rgba(94,231,255,.28)}
+header h1{font-size:26px;letter-spacing:.06em;font-weight:800}
+header p{margin:4px 0 0;font-size:13px;color:#93b4d6;opacity:1}
+.header-wave{display:none}
+main{padding-top:16px}
+.card{border-width:1px}
+.stage{padding:6px;background:#0a1020;border-color:rgba(94,231,255,.25);box-shadow:0 14px 40px rgba(3,8,24,.35),0 0 24px rgba(94,231,255,.1)}
+canvas{background:#060a14;border-radius:10px}
+.touch-start{background:linear-gradient(135deg,#ff9a4d,#e8603c)}
+.section-title::before{background:linear-gradient(#5ee7ff,#ff9a4d)}
+kbd{background:var(--primary-light)}
+.tc .b{border:1px solid rgba(140,220,255,.5);background:rgba(10,18,38,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.tc .b.on{background:rgba(94,231,255,.5)}
+.tc .atk{background:radial-gradient(circle at 35% 28%,rgba(255,170,110,.85),rgba(190,60,50,.7));border-color:rgba(255,190,140,.7)}
+.tc .ult{border-color:rgba(94,231,255,.6)}
+.tc .ult.full{background:rgba(40,150,200,.7);border-color:#7ff0ff;box-shadow:0 0 18px #4fe3ff}
+.tc .jb{border-color:rgba(140,220,255,.4);background:rgba(10,18,38,.35)}
+.tc .jk{background:rgba(120,225,255,.5);border-color:rgba(220,250,255,.8)}
+.tc .jhint{color:rgba(190,230,255,.5)}
+.tc .rotate{background:rgba(5,9,20,.95);color:#bfefff}
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
 <body>
 <header>
@@ -135,8 +160,8 @@ body.play .tc{display:block;position:absolute;inset:0;pointer-events:none;-webki
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=800,H=480;
 const DPR=Math.min(2,window.devicePixelRatio||1);
 cv.width=W*DPR;cv.height=H*DPR;ctx.scale(DPR,DPR);
-const FONT='"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
-const font=(px,b)=>ctx.font=(b?'bold ':'')+px+'px '+FONT;
+const FONT='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+const font=(px,b)=>ctx.font=(b?'800 ':'500 ')+px+'px '+FONT;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -602,25 +627,22 @@ function dlgDraw(D){
   const ln=D.lines[D.i];if(!ln||ln[0]==='!shake')return;if(ln[0]==='?')return drawChoice(D,ln);
   const who=ln[0],txt=ln[1].slice(0,Math.floor(D.shown));
   const bx=14,by=H-142,bw=W-28,bh=128;
+  {const g=ctx.createLinearGradient(0,by-70,0,H);g.addColorStop(0,'rgba(3,6,16,0)');g.addColorStop(1,'rgba(3,6,16,.85)');ctx.fillStyle=g;ctx.fillRect(0,by-70,W,H-by+70);}
   ornateBox(bx,by,bw,bh);
   let tx=bx+22,tw=bw-44;
+  const tag=(label,c1)=>{font(14,1);const nw=ctx.measureText(label).width+34;ctx.fillStyle='rgba(8,14,30,.97)';cut(tx-6,by-15,nw,28,9);ctx.fill();ctx.strokeStyle=c1;ctx.lineWidth=1.3;ctx.stroke();ctx.fillStyle=c1;ctx.fillRect(tx+2,by-7,3,12);ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(label,tx+14,by-1);};
   if(CAST[who]){
-    drawPortrait(bx+14,by+14,100,CAST[who]);tx=bx+130;tw=bw-150;
-    font(15,1);const nw=ctx.measureText(CAST[who].n).width+26;
-    ctx.fillStyle=CAST[who].shadow?'#5a1a1a':'#8A4A14';rr(ctx,tx-4,by-16,nw,28,8);ctx.fill();
-    ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(CAST[who].n,tx+9,by-2);
-  }else if(who==='SYS'){
-    font(13,1);ctx.fillStyle='#2e6f9e';rr(ctx,tx-4,by-14,64,24,8);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('▶ 안내',tx+5,by-2);
-  }
+    drawPortrait(bx+14,by+14,100,CAST[who]);tx=bx+134;tw=bw-154;tag(CAST[who].n,CAST[who].shadow?'#ff5a6a':'#5ee7ff');
+  }else if(who==='SYS')tag('안내','#ff9a4d');
   font(17,who==='SYS');ctx.textAlign='left';ctx.textBaseline='top';
   ctx.fillStyle=who==='N'?'#d9cdbf':who==='SYS'?'#ffd98a':'#fff';
   const lines=wrap(txt,tw);lines.slice(0,4).forEach((l,i)=>ctx.fillText(l,tx,by+22+i*25));
-  if(D.shown>=ln[1].length&&Math.floor(GT*3)%2===0){font(14);ctx.fillStyle='#e6aa64';ctx.textAlign='right';ctx.fillText('▼',bx+bw-16,by+bh-24);}
+  if(D.shown>=ln[1].length&&Math.floor(GT*3)%2===0){font(14);ctx.fillStyle='#7fd8f0';ctx.textAlign='right';ctx.fillText('▼',bx+bw-16,by+bh-24);}
   if(D.skippable){font(11);ctx.fillStyle='rgba(255,255,255,.35)';ctx.textAlign='right';ctx.fillText('Space 다음 · Esc 건너뛰기',bx+bw-36,by+bh-20);}
 }
 function drawPortrait(x,y,s,c){
   const pim=c.img&&art(c.img);
-  if(pim){ctx.save();rr(ctx,x,y,s,s,12);ctx.clip();ctx.drawImage(pim,x,y,s,s);ctx.restore();ctx.strokeStyle='rgba(224,176,96,.75)';ctx.lineWidth=2;rr(ctx,x,y,s,s,12);ctx.stroke();return;}
+  if(pim){ctx.save();rr(ctx,x,y,s,s,12);ctx.clip();ctx.drawImage(pim,x,y,s,s);ctx.restore();ctx.strokeStyle='rgba(120,210,255,.7)';ctx.lineWidth=2;rr(ctx,x,y,s,s,12);ctx.stroke();return;}
   ctx.save();rr(ctx,x,y,s,s,12);ctx.clip();
   const g=ctx.createLinearGradient(x,y,x,y+s);g.addColorStop(0,c.shadow?'#2a0c0c':'#3b2a1e');g.addColorStop(1,c.shadow?'#000':'#1a120c');ctx.fillStyle=g;ctx.fillRect(x,y,s,s);
   const cx=x+s/2,cy=y+s*.58,k=s/100;
@@ -1781,38 +1803,40 @@ function drawSkillBar(t){const u=B.ctrl;if(!u||!u.sks)return;const sz=46,gap=8,x
   if(!full){font(9,1);ctx.fillStyle='#ccc';ctx.fillText(Math.floor(g*100)+'%',cx,y0+sz-6);}
   font(10,1);ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle='#ffd34d';ctx.fillText('O',x+2,y0+1);
   if(full){font(11,1);ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#ffd34d';ctx.fillText(ULT[u.key].n,cx,y0-3);}}
-function panel(x,y,w,h,hl){const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(36,26,19,.9)');g.addColorStop(1,'rgba(12,8,6,.9)');ctx.fillStyle=g;rr(ctx,x,y,w,h,8);ctx.fill();
-  if(hl){ctx.save();ctx.shadowColor='#ffb030';ctx.shadowBlur=12;ctx.strokeStyle='#ffd34d';ctx.lineWidth=2;rr(ctx,x,y,w,h,8);ctx.stroke();ctx.restore();}
-  else{ctx.strokeStyle='rgba(201,150,80,.6)';ctx.lineWidth=1.2;rr(ctx,x,y,w,h,8);ctx.stroke();}
-  if(w>60&&h>30){ctx.strokeStyle='rgba(255,220,160,.1)';ctx.lineWidth=1;rr(ctx,x+3,y+3,w-6,h-6,6);ctx.stroke();}}
-function ornateBox(x,y,w,h){const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(32,22,16,.95)');g.addColorStop(1,'rgba(10,7,5,.95)');ctx.fillStyle=g;rr(ctx,x,y,w,h,12);ctx.fill();
-  ctx.strokeStyle='#b8873f';ctx.lineWidth=2;ctx.stroke();ctx.strokeStyle='rgba(230,180,100,.28)';ctx.lineWidth=1;rr(ctx,x+5,y+5,w-10,h-10,9);ctx.stroke();
-  ctx.fillStyle='#e0b060';for(const [cx,cy] of [[x+9,y+9],[x+w-9,y+9],[x+9,y+h-9],[x+w-9,y+h-9]]){ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.PI/4);ctx.fillRect(-3.5,-3.5,7,7);ctx.restore();}}
+function cut(x,y,w,h,k){ctx.beginPath();ctx.moveTo(x+k,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h-k);ctx.lineTo(x+w-k,y+h);ctx.lineTo(x,y+h);ctx.lineTo(x,y+k);ctx.closePath();}
+function panel(x,y,w,h,hl){const k=Math.min(12,h*.28),g=ctx.createLinearGradient(x,y,x,y+h);
+  g.addColorStop(0,hl?'rgba(30,62,92,.9)':'rgba(18,28,50,.82)');g.addColorStop(1,hl?'rgba(14,28,52,.92)':'rgba(7,11,24,.86)');ctx.fillStyle=g;cut(x,y,w,h,k);ctx.fill();
+  ctx.save();if(hl){ctx.shadowColor='#4fe3ff';ctx.shadowBlur=14;}ctx.strokeStyle=hl?'#7ff0ff':'rgba(140,200,255,.24)';ctx.lineWidth=hl?1.6:1;cut(x,y,w,h,k);ctx.stroke();ctx.restore();
+  if(w>40&&h>20){ctx.fillStyle=hl?'#ff9a4d':'rgba(94,231,255,.7)';ctx.fillRect(x+k,y-1,Math.min(26,w*.22),2);}}
+function ornateBox(x,y,w,h){const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(16,26,50,.93)');g.addColorStop(1,'rgba(5,8,20,.96)');ctx.fillStyle=g;cut(x,y,w,h,18);ctx.fill();
+  ctx.strokeStyle='rgba(120,200,255,.3)';ctx.lineWidth=1;cut(x,y,w,h,18);ctx.stroke();
+  ctx.save();ctx.shadowColor='#4fe3ff';ctx.shadowBlur=8;ctx.strokeStyle='#5ee7ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+18,y);ctx.lineTo(x+w*.36,y);ctx.moveTo(x,y+18);ctx.lineTo(x,y+h*.5);ctx.moveTo(x+w-18,y+h);ctx.lineTo(x+w*.72,y+h);ctx.stroke();ctx.restore();
+  ctx.fillStyle='#ff9a4d';ctx.fillRect(x+w-34,y-1,22,3);}
 function drawHUD(t){
   const hs=B.units.filter(u=>u.kind==='hero'&&!u.npc);
   const cpt=hs.length>4,cw=hs.length>5?99:cpt?114:142;
   hs.forEach((u,i)=>{const x=8+i*cw,y=8,w=cw-6;panel(x,y,w,44,u===B.ctrl);
     ctx.save();ctx.beginPath();ctx.arc(x+20,y+22,15,0,7);ctx.clip();drawPortrait(x+5,y+7,30,u.look);ctx.restore();
-    const h=save.heroes[u.key];font(12,1);ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle='#fff';ctx.fillText(u.name,x+40,y+5);font(10);ctx.fillStyle='#e6aa64';if(cw>100)ctx.fillText(cpt?'Lv'+h.lv:'Lv'+h.lv+' '+CLS[h.cls].n,x+76,y+7);
-    ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x+40,y+22,w-48,7);ctx.fillStyle=u.hp/u.maxhp<.3?'#ff5a5a':'#5ee38a';ctx.fillRect(x+40,y+22,(w-48)*Math.max(0,u.hp/u.maxhp),7);
-    const ug=Math.min(1,(u.ult||0)/100);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x+40,y+33,w-48,4);ctx.fillStyle=ug>=1?(Math.sin(t*8)>0?'#ffe27a':'#ffb030'):'#a07030';ctx.fillRect(x+40,y+33,(w-48)*ug,4);
-    if(ug>=1&&u.alive&&!cpt){font(11,1);ctx.textAlign='right';ctx.fillStyle='#ffd34d';ctx.fillText('★',x+w-5,y+4);}
+    const h=save.heroes[u.key];font(12,1);ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle='#fff';ctx.fillText(u.name,x+40,y+5);font(10);ctx.fillStyle='#7fd8f0';if(cw>100)ctx.fillText(cpt?'Lv'+h.lv:'Lv'+h.lv+' '+CLS[h.cls].n,x+76,y+7);
+    ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x+40,y+22,w-48,7);ctx.fillStyle=u.hp/u.maxhp<.3?'#ff4d6a':'#4dffc3';ctx.fillRect(x+40,y+22,(w-48)*Math.max(0,u.hp/u.maxhp),7);
+    const ug=Math.min(1,(u.ult||0)/100);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x+40,y+33,w-48,4);ctx.fillStyle=ug>=1?(Math.sin(t*8)>0?'#ffe27a':'#ffb030'):'#3f8fd0';ctx.fillRect(x+40,y+33,(w-48)*ug,4);
+    if(ug>=1&&u.alive&&!cpt){font(11,1);ctx.textAlign='right';ctx.fillStyle='#ffb26b';ctx.fillText('★',x+w-5,y+4);}
     if(!u.alive){ctx.fillStyle='rgba(0,0,0,.6)';rr(ctx,x,y,w,44,8);ctx.fill();font(13,1);ctx.fillStyle='#ff8080';ctx.textAlign='center';ctx.fillText('쓰러짐',x+w/2,y+15);}});
   panel(W-196,8,188,44);font(12,1);ctx.textAlign='left';ctx.textBaseline='top';
-  ctx.fillStyle='#ffd34d';ctx.fillText('명령: '+{charge:'돌격 [1]',follow:'따라와 [2]',hold:'대기 [3]'}[B.mode],W-186,13);
+  ctx.fillStyle='#ffb26b';ctx.fillText('명령: '+{charge:'돌격 [1]',follow:'따라와 [2]',hold:'대기 [3]'}[B.mode],W-186,13);
   ctx.fillStyle='#ddd';font(12);ctx.fillText('회복약 '+save.potions+' [F]   '+(B.gold+B.loot.gold)+'G',W-186,32);
   const rem=enemies().length;font(12,1);const ob='목표: '+B.objective+(B.win==='all'?' (남은 적 '+rem+')':B.win==='time'?' (남은 시간 '+Math.max(0,Math.ceil(B.surv-B.t))+'초)':'');const ow=ctx.measureText(ob).width+20;
-  panel(8,58,ow,22);ctx.fillStyle='#ffe2b8';ctx.textBaseline='middle';ctx.fillText(ob,18,69);
+  panel(8,58,ow,22);ctx.fillStyle='#d6ecff';ctx.textBaseline='middle';ctx.fillText(ob,18,69);
   if(B.hits>=3&&B.hitT>0){const sc=1+B.hitPop/.15*.45;ctx.save();ctx.globalAlpha=Math.min(1,B.hitT/.4);ctx.translate(W-74,138);ctx.scale(sc,sc);ctx.textAlign='right';ctx.textBaseline='middle';
     font(34,1);ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText(B.hits,0,0);const hg=ctx.createLinearGradient(0,-16,0,16);hg.addColorStop(0,'#fff3b0');hg.addColorStop(1,'#ff9a2a');ctx.fillStyle=hg;ctx.fillText(B.hits,0,0);
-    font(14,1);ctx.textAlign='left';ctx.strokeText('HIT',4,6);ctx.fillStyle='#ffd34d';ctx.fillText('HIT',4,6);ctx.restore();}
+    font(14,1);ctx.textAlign='left';ctx.strokeText('HIT',4,6);ctx.fillStyle='#ffb26b';ctx.fillText('HIT',4,6);ctx.restore();}
   const boss=findTag('boss');
   if(boss&&boss.alive&&boss.aggro&&boss.boss){const bw=300,bx=W/2-bw/2,by=H-88;panel(bx-8,by-18,bw+16,34);font(12,1);ctx.textAlign='center';ctx.fillStyle='#ffb0a0';ctx.fillText(boss.name,W/2,by-7);
-    ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(bx,by+2,bw,8);ctx.fillStyle='#e0452c';ctx.fillRect(bx,by+2,bw*boss.hp/boss.maxhp,8);}
+    ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(bx,by+2,bw,8);ctx.fillStyle='#ff4d5e';ctx.fillRect(bx,by+2,bw*boss.hp/boss.maxhp,8);}
   const mw=140,mh=Math.round(mw*B.h/B.w),mx=W-mw-10,my=H-mh-10,sc=mw/B.w;
   panel(mx-3,my-3,mw+6,mh+6);ctx.globalAlpha=.75;ctx.drawImage(B.bg,mx,my,mw,mh);ctx.globalAlpha=1;
-  for(const u of B.units){if(!u.alive)continue;ctx.fillStyle=u.side==='ally'?(u===B.ctrl?'#ffd34d':u.kind==='hero'?'#6ad0ff':'#a6d68a'):(u.boss?'#ff3a2a':u.aggro?'#ff6a6a':'#b05050');const s=u.boss||u===B.ctrl?4:2.5;ctx.fillRect(mx+u.x*sc-s/2,my+u.y*sc-s/2,s,s);}
-  for(const c of B.chests)if(!c.opened&&!c.hidden){ctx.fillStyle='#ffd34d';ctx.fillRect(mx+c.x*sc-1.5,my+c.y*sc-1.5,3,3);}
+  for(const u of B.units){if(!u.alive)continue;ctx.fillStyle=u.side==='ally'?(u===B.ctrl?'#ffb26b':u.kind==='hero'?'#6ad0ff':'#a6d68a'):(u.boss?'#ff3a2a':u.aggro?'#ff6a6a':'#b05050');const s=u.boss||u===B.ctrl?4:2.5;ctx.fillRect(mx+u.x*sc-s/2,my+u.y*sc-s/2,s,s);}
+  for(const c of B.chests)if(!c.opened&&!c.hidden){ctx.fillStyle='#ffb26b';ctx.fillRect(mx+c.x*sc-1.5,my+c.y*sc-1.5,3,3);}
   ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1;ctx.strokeRect(mx+B.cam.x*sc,my+B.cam.y*sc,W*sc,H*sc);
   font(11);ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillStyle='rgba(255,255,255,.55)';
   ctx.fillText('이동 ←↑↓→ · J 공격(3연타) · Space 구르기',10,H-22);ctx.fillText('K·U·I 기술 · O 필살기 · Q/E 교체 · 1/2/3 명령 · F 물약',10,H-8);
@@ -1837,15 +1861,18 @@ function titleUpdate(){
 }
 function titleDraw(dt){
   drawBG('title');drawFlakes('ash',dt);
-  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,W,H);
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  font(15,1);ctx.fillStyle='#e6aa64';ctx.fillText(save&&save.ch>=4?'제2부 · 왕도 공방전':'제1부 · 잿빛 숲의 맹세',W/2,118);
-  font(54,1);ctx.shadowColor='#ff7a2a';ctx.shadowBlur=24;ctx.fillStyle='#fff3e0';ctx.fillText('재 의  왕 관',W/2,170);ctx.shadowBlur=0;
-  font(13);ctx.fillStyle='#bba';ctx.fillText('실시간 부대 전투 RPG  ·  월드맵 · 선택 · 유대 · 잿빛 균열',W/2,214);
-  (S.items||[]).forEach((it,i)=>{const y=290+i*46,sel=i===S.sel;panel(W/2-120,y-18,240,36,sel);font(17,sel);ctx.fillStyle=sel?'#ffd34d':'#ddd';ctx.textAlign='center';ctx.fillText((sel?'▶ ':'')+it,W/2,y);});
-  if(S.confirm){font(13,1);ctx.fillStyle='#ff9a7a';ctx.fillText('기존 기록이 지워집니다. 한 번 더 누르면 새로 시작합니다.',W/2,400);}
-  if(save&&save.ch>0){font(12);ctx.fillStyle='#998';ctx.fillText('저장: '+(save.ch>=CH.length?'엔딩 완료':CH[save.ch].label+' 출정 전')+' · 리안 Lv'+save.heroes.rian.lv,W/2,428);}
-  font(12);ctx.fillStyle='#776';ctx.fillText(artLeft>0?'그림 불러오는 중…':'↑↓ 선택 · Enter/Space 결정',W/2,H-20);
+  const g=ctx.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(4,8,20,.94)');g.addColorStop(.45,'rgba(5,10,24,.72)');g.addColorStop(.75,'rgba(5,10,24,.12)');g.addColorStop(1,'rgba(5,10,24,.35)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.strokeStyle='rgba(94,231,255,.3)';ctx.lineWidth=1.2;const cx=610,cy=190;for(const [r,d,sp] of [[150,[2,10],8],[186,[60,26],-14],[214,[1,16],5]]){ctx.setLineDash(d);ctx.lineDashOffset=GT*sp;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();}ctx.restore();
+  ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.fillStyle='#ff9a4d';ctx.fillRect(52,74,28,3);font(13,1);ctx.fillStyle='#ffc08a';ctx.fillText(save&&save.ch>=4?'제2부 · 왕도 공방전':'제1부 · 잿빛 숲의 맹세',90,76);
+  font(66,1);const lg=ctx.createLinearGradient(0,96,0,164);lg.addColorStop(0,'#ffffff');lg.addColorStop(1,'#9fdcff');ctx.save();ctx.shadowColor='rgba(79,200,255,.6)';ctx.shadowBlur=22;ctx.fillStyle=lg;ctx.fillText('재의 왕관',50,128);ctx.restore();
+  font(13);ctx.fillStyle='#8fa6c4';ctx.fillText('ASHEN CROWN  ·  실시간 부대 전투 RPG',54,178);
+  (S.items||[]).forEach((it,i)=>{const y=246+i*52,sel=i===S.sel,x=52+(sel?10:0);panel(x,y-21,272,42,sel);font(17,sel);ctx.fillStyle=sel?'#fff':'#a9bdd8';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(it,x+24,y);
+    if(sel){ctx.fillStyle='#ff9a4d';ctx.textAlign='right';ctx.fillText('›',x+252,y-1);}});
+  ctx.textAlign='left';
+  if(S.confirm){font(12,1);ctx.fillStyle='#ff9a7a';ctx.fillText('기존 기록이 지워집니다. 한 번 더 누르면 새로 시작합니다.',54,366);}
+  if(save&&save.ch>0){font(12);ctx.fillStyle='#7f93b0';ctx.fillText('저장  '+(save.ch>=CH.length?'엔딩 완료':CH[save.ch].label+' 출정 전')+' · 리안 Lv'+save.heroes.rian.lv,54,402);}
+  font(11);ctx.fillStyle='#5d708e';ctx.fillText(artLeft>0?'그림 불러오는 중…':'↑↓ 선택  ·  Enter / Space 결정',54,H-24);
 }
 function storyUpdate(dt){
   if(S.card>0){S.card-=dt;if(OK()||ESC())S.card=0;return;}
@@ -1855,13 +1882,13 @@ function storyDraw(dt){
   ctx.save();if(shakeS>0){ctx.translate(rnd(-shakeS,shakeS),rnd(-shakeS,shakeS));}
   drawBG(S.bg);drawFlakes({village:'ember',gate:'ember',snow:'snow',forge:'ember'}[S.bg]||'ash',dt);ctx.restore();
   if(S.card>0){const a=Math.min(1,S.card/.5,(2.4-S.card)/.4);ctx.fillStyle='rgba(0,0,0,'+(.6*a)+')';ctx.fillRect(0,0,W,H);ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';
-    const [lab,tit]=S.cardText.split(' · ');font(18,1);ctx.fillStyle='#e6aa64';ctx.fillText(lab,W/2,H/2-30);font(42,1);ctx.fillStyle='#fff';ctx.shadowColor='#ff7a2a';ctx.shadowBlur=18;ctx.fillText(tit,W/2,H/2+16);ctx.shadowBlur=0;ctx.globalAlpha=1;return;}
+    const [lab,tit]=S.cardText.split(' · ');font(18,1);ctx.fillStyle='#7fd8f0';ctx.fillText(lab,W/2,H/2-30);font(42,1);ctx.fillStyle='#fff';ctx.shadowColor='#ff7a2a';ctx.shadowBlur=18;ctx.fillText(tit,W/2,H/2+16);ctx.shadowBlur=0;ctx.globalAlpha=1;return;}
   dlgDraw(S.D);
 }
 function resultUpdate(dt){S.t+=dt;if(S.t>.6&&OK()){SFX.ok();if(S.next){S.next();return;}if(S.replay){worldEnter();return;}const ci=S.ci,post=CH[ci].post;startStory(typeof post==='function'?post():post,(ci===3||ci===CH.length-1)?'dark':CH[ci].bg,()=>afterPost(ci));}}
 function resultDraw(dt){
   drawBG(S.bg||CH[S.ci].bg);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);
-  ctx.textAlign='center';ctx.textBaseline='middle';font(36,1);ctx.fillStyle='#ffd34d';ctx.shadowColor='#ffb030';ctx.shadowBlur=16;ctx.fillText('승리!',W/2,60);ctx.shadowBlur=0;
+  ctx.textAlign='center';ctx.textBaseline='middle';font(36,1);ctx.fillStyle='#ffb26b';ctx.shadowColor='#ffb030';ctx.shadowBlur=16;ctx.fillText('승리!',W/2,60);ctx.shadowBlur=0;
   font(14);ctx.fillStyle='#ccc';ctx.fillText((S.title||CH[S.ci].label+' · '+CH[S.ci].title)+' 완료',W/2,96);
   panel(150,120,500,280);
   const rows=[['획득 골드',S.gold+'G'],['회복약',S.potions?'+'+S.potions:'-'],[S.cores?'성핵 파편':'별조각',S.cores?'+'+S.cores:S.shards?'+'+S.shards+' 발견!':'-'],['잃은 의용병',S.lost?S.lost+'명':'없음']];
@@ -1869,20 +1896,20 @@ function resultDraw(dt){
   ctx.strokeStyle='rgba(255,255,255,.15)';ctx.beginPath();ctx.moveTo(170,262);ctx.lineTo(630,262);ctx.stroke();
   let y=285;Object.keys(S.exp).forEach(k=>{const h=save.heroes[k];ctx.textAlign='left';font(14,1);ctx.fillStyle='#fff';ctx.fillText(CAST[k].n,180,y);font(13);ctx.fillStyle='#9fe8ff';ctx.fillText('경험치 +'+S.exp[k],270,y);
     ctx.textAlign='right';ctx.fillStyle=S.lv[k]?'#7fffd4':'#bbb';ctx.fillText('Lv '+h.lv+(S.lv[k]?'  ▲ LEVEL UP':''),620,y);y+=26;});
-  if(S.t>.6&&Math.floor(GT*2)%2===0){font(14);ctx.textAlign='center';ctx.fillStyle='#e6aa64';ctx.fillText('Enter / Space 로 계속',W/2,H-36);}
+  if(S.t>.6&&Math.floor(GT*2)%2===0){font(14);ctx.textAlign='center';ctx.fillStyle='#7fd8f0';ctx.fillText('Enter / Space 로 계속',W/2,H-36);}
 }
 function loseUpdate(){const it=['다시 도전','월드맵으로'];if(UP()||DOWN()){S.sel=1-S.sel;SFX.sel();}
   if(OK()){SFX.ok();if(S.sel===0){if(S.retry){S.retry();return;}const rp=S.replay;startBattle(S.ci);B.replay=rp;}else worldEnter();}}
 function loseDraw(){drawBG('dark');ctx.textAlign='center';ctx.textBaseline='middle';font(34,1);ctx.fillStyle='#ff6a5a';ctx.fillText('리안이 쓰러졌다…',W/2,150);
   font(14);ctx.fillStyle='#bbb';ctx.fillText('얻은 경험치는 남아 있습니다. 장비를 강화하거나, 의뢰로 힘을 기르고 다시 도전하세요.',W/2,196);
-  ['다시 도전','월드맵으로'].forEach((t,i)=>{const y=270+i*48,sel=i===S.sel;panel(W/2-130,y-19,260,38,sel);font(17,sel);ctx.fillStyle=sel?'#ffd34d':'#ddd';ctx.fillText(t,W/2,y);});}
+  ['다시 도전','월드맵으로'].forEach((t,i)=>{const y=270+i*48,sel=i===S.sel;panel(W/2-130,y-19,260,38,sel);font(17,sel);ctx.fillStyle=sel?'#ffb26b':'#ddd';ctx.fillText(t,W/2,y);});}
 function endUpdate(dt){S.t+=dt;if(S.t>1&&OK()){SFX.ok();worldEnter();}}
 function endDraw(dt){const p2=S.part===2;drawBG(p2?'palace':'title');drawFlakes(p2?'snow':'ash',dt);ctx.fillStyle=p2?'rgba(0,0,0,.6)':'rgba(0,0,0,.5)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.textBaseline='middle';
-  font(16,1);ctx.fillStyle='#e6aa64';ctx.fillText(p2?'제2부 완료 · 재의 왕관 끝':'제1부 완료',W/2,80);font(40,1);ctx.fillStyle='#fff';ctx.shadowColor=p2?'#c9a0ff':'#ff7a2a';ctx.shadowBlur=20;ctx.fillText(p2?'왕도 공방전':'잿빛 숲의 맹세',W/2,128);ctx.shadowBlur=0;
+  font(16,1);ctx.fillStyle='#7fd8f0';ctx.fillText(p2?'제2부 완료 · 재의 왕관 끝':'제1부 완료',W/2,80);font(40,1);ctx.fillStyle='#fff';ctx.shadowColor=p2?'#c9a0ff':'#ff7a2a';ctx.shadowBlur=20;ctx.fillText(p2?'왕도 공방전':'잿빛 숲의 맹세',W/2,128);ctx.shadowBlur=0;
   font(15);ctx.fillStyle='#ddd';save.joined.forEach((k,i)=>{const h=save.heroes[k];ctx.fillText(CAST[k].n+'  ·  '+CLS[h.cls].n+'  Lv '+h.lv,W/2,180+i*25);});
   const ns=p2?save.shards.length:save.shards.filter(i=>i<=3).length,tot=p2?6:3;
   ctx.fillStyle=ns>=tot?'#9fe8ff':'#aaa';ctx.fillText('별조각 '+ns+' / '+tot+(ns>=tot?' — 숨겨진 이야기를 보았습니다!':' — 모두 모으면 숨겨진 이야기가 열립니다'),W/2,320);
-  font(18,1);ctx.fillStyle='#ffd34d';ctx.fillText(p2?({true:'진엔딩 「별이 돌아온 밤」',half:'엔딩 「반쪽의 별」',normal:'엔딩 「잿빛 새벽」'}[save.ending]||'엔딩'):'제2부 「왕도 공방전」 — 지금 출정할 수 있습니다!',W/2,368);
+  font(18,1);ctx.fillStyle='#ffb26b';ctx.fillText(p2?({true:'진엔딩 「별이 돌아온 밤」',half:'엔딩 「반쪽의 별」',normal:'엔딩 「잿빛 새벽」'}[save.ending]||'엔딩'):'제2부 「왕도 공방전」 — 지금 출정할 수 있습니다!',W/2,368);
   if(p2&&save.ending!=='true'){font(13);ctx.fillStyle='#bbb';ctx.fillText('월드맵에서 지난 전장에 다시 가면 놓친 별조각을 찾을 수 있어요.',W/2,398);}
   if(S.t>1){font(13);ctx.fillStyle='#998';ctx.fillText('Enter 로 월드맵',W/2,H-30);}}
 
@@ -1912,12 +1939,12 @@ function replayUpdate(){const L=replayList();if(!L.length){S.sub=null;return;}
   if(ESC()||P('KeyX')){S.sub=null;SFX.sel();return;}
   if(OK()){SFX.ok();startBattle(L[S.rs]);B.replay=1;}}
 function replayDraw(){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,W,H);const L=replayList();
-  panel(160,62,480,L.length*40+86);ctx.textAlign='left';ctx.textBaseline='middle';font(18,1);ctx.fillStyle='#ffd34d';ctx.fillText('⚔ 지난 전장 다시 가기',180,88);
+  panel(160,62,480,L.length*40+86);ctx.textAlign='left';ctx.textBaseline='middle';font(18,1);ctx.fillStyle='#ffb26b';ctx.fillText('⚔ 지난 전장 다시 가기',180,88);
   font(12);ctx.fillStyle='#bbb';ctx.fillText('경험치·골드를 얻고 놓친 별조각을 찾을 수 있어요. (이야기는 진행되지 않음)',180,112);
-  L.forEach((ci,i)=>{const y=146+i*40,sel=i===S.rs,c=CH[ci];if(sel){ctx.fillStyle='rgba(255,211,77,.12)';rr(ctx,174,y-16,452,34,8);ctx.fill();}
-    ctx.textAlign='left';font(15,sel);ctx.fillStyle=sel?'#ffd34d':'#ddd';ctx.fillText((sel?'▶ ':'  ')+c.label+' · '+c.title,186,y);
+  L.forEach((ci,i)=>{const y=146+i*40,sel=i===S.rs,c=CH[ci];if(sel){ctx.fillStyle='rgba(94,231,255,.12)';rr(ctx,174,y-16,452,34,8);ctx.fill();}
+    ctx.textAlign='left';font(15,sel);ctx.fillStyle=sel?'#ffb26b':'#ddd';ctx.fillText(c.label+' · '+c.title,186,y);
     const sid=SHARD_OF[ci];if(sid){const got=save.shards.includes(sid);ctx.textAlign='right';font(13,1);ctx.fillStyle=got?'#9fe8ff':'#8a7a6a';ctx.fillText(got?'✦ 별조각 획득':'✧ 별조각 미발견',616,y);}});
-  font(12);ctx.fillStyle='#887';ctx.textAlign='center';ctx.fillText('↑↓ 선택 · Enter 출정 · Esc 뒤로',W/2,H-14);}
+  font(12);ctx.fillStyle='#6c80a0';ctx.textAlign='center';ctx.fillText('↑↓ 선택 · Enter 출정 · Esc 뒤로',W/2,H-14);}
 function partyUpdate(){
   const L=save.joined,h=save.heroes[L[S.ps]],c=CLS[h.cls];
   if(!S.choose){
@@ -1946,40 +1973,40 @@ function campDraw(dt){
     const u={id:i,x:250+Math.cos(a+Math.PI)*95,y:395+Math.sin(a)*22,r:14,face:{x:Math.cos(a)>0?1:-1,y:.2},cloth:c.cloth,skin:c.skin,hair:c.hair,look:c,w:cl.w,swing:0,moving:false};
     if(k==='rian'){u.x=250;u.y=420;u.face={x:0,y:-.1};}drawHumanoid(u,GT,1.15);});
   for(let i=0;i<save.soldiers&&i<8;i++){const u={id:10+i,x:430+(i%4)*26,y:405+(i>>2)*24,r:11,face:{x:-1,y:0},cloth:'#6b7a4a',skin:'#e8b892',hair:'#5a4030',helm:'#8a8f99',w:'spear',swing:0,moving:false};drawHumanoid(u,GT);}
-  ctx.textAlign='left';ctx.textBaseline='top';panel(12,12,250,64);font(16,1);ctx.fillStyle='#ffd34d';ctx.fillText('⛺ 야영지',24,20);
+  ctx.textAlign='left';ctx.textBaseline='top';panel(12,12,250,64);font(16,1);ctx.fillStyle='#ffb26b';ctx.fillText('⛺ 야영지',24,20);
   font(12);ctx.fillStyle='#ddd';ctx.fillText(save.gold+'G · 회복약 '+save.potions+' · 의용병 '+save.soldiers+'명',24,44);ctx.fillStyle='#9fe8ff';ctx.fillText('별조각 '+save.shards.length+'/6',190,20);ctx.fillStyle='#8ff6ff';ctx.fillText('성핵 '+(save.cores||0),190,44);
   if(S.sub==='party')return partyDraw();if(S.sub==='shop')return shopDraw();if(S.sub==='talk')return talkDraw();
   const items=campItems();panel(W-330,110,310,items.length*50+30);
-  items.forEach((it,i)=>{const y=140+i*50,sel=i===S.sel;if(sel){ctx.fillStyle='rgba(255,211,77,.12)';rr(ctx,W-320,y-18,290,38,8);ctx.fill();}
-    font(i===0?15:16,sel);ctx.fillStyle=sel?'#ffd34d':'#ddd';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText((sel?'▶ ':'  ')+it,W-310,y);});
+  items.forEach((it,i)=>{const y=140+i*50,sel=i===S.sel;if(sel){ctx.fillStyle='rgba(94,231,255,.12)';rr(ctx,W-320,y-18,290,38,8);ctx.fill();}
+    font(i===0?15:16,sel);ctx.fillStyle=sel?'#ffb26b':'#ddd';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(it,W-310,y);});
   const can=save.joined.filter(k=>save.heroes[k].lv>=5&&CLS[save.heroes[k].cls].next);
   if(can.length){font(13,1);ctx.fillStyle='#7fffd4';ctx.textAlign='left';ctx.fillText('✦ 전직 가능: '+can.map(k=>CAST[k].n).join(', '),W-320,items.length*50+170);}
-  font(12);ctx.fillStyle='#887';ctx.textAlign='center';ctx.fillText('↑↓ 선택 · Enter 결정 · Esc 월드맵',W/2,H-14);
+  font(12);ctx.fillStyle='#6c80a0';ctx.textAlign='center';ctx.fillText('↑↓ 선택 · Enter 결정 · Esc 월드맵',W/2,H-14);
 }
 function partyDraw(){
   ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);
   const L=save.joined;panel(20,90,190,L.length*56+20);
-  L.forEach((k,i)=>{const y=100+i*56,sel=i===S.ps,h=save.heroes[k];if(sel){ctx.fillStyle='rgba(255,211,77,.14)';rr(ctx,28,y,174,50,8);ctx.fill();}
+  L.forEach((k,i)=>{const y=100+i*56,sel=i===S.ps,h=save.heroes[k];if(sel){ctx.fillStyle='rgba(94,231,255,.14)';rr(ctx,28,y,174,50,8);ctx.fill();}
     ctx.save();ctx.beginPath();ctx.arc(54,y+25,19,0,7);ctx.clip();drawPortrait(35,y+6,38,CAST[k]);ctx.restore();
-    font(14,1);ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle=sel?'#ffd34d':'#fff';ctx.fillText(CAST[k].n,82,y+8);font(11);ctx.fillStyle='#bbb';ctx.fillText('Lv'+h.lv+' '+CLS[h.cls].n,82,y+28);
+    font(14,1);ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle=sel?'#ffb26b':'#fff';ctx.fillText(CAST[k].n,82,y+8);font(11);ctx.fillStyle='#bbb';ctx.fillText('Lv'+h.lv+' '+CLS[h.cls].n,82,y+28);
     if(h.lv>=5&&CLS[h.cls].next){ctx.fillStyle='#7fffd4';ctx.fillText('전직!',165,y+8);}});
   const k=L[S.ps],h=save.heroes[k],c=CLS[h.cls];
   panel(225,90,555,330);drawPortrait(245,110,110,CAST[k]);
   if(S.flash>0){S.flash-=1/60;ctx.fillStyle='rgba(127,255,212,'+S.flash*.4+')';rr(ctx,245,110,110,110,12);ctx.fill();}
-  ctx.textAlign='left';ctx.textBaseline='top';font(24,1);ctx.fillStyle='#fff';ctx.fillText(CAST[k].n,375,112);font(15,1);ctx.fillStyle='#e6aa64';ctx.fillText(c.n+'  ·  Lv '+h.lv,375,146);
+  ctx.textAlign='left';ctx.textBaseline='top';font(24,1);ctx.fillStyle='#fff';ctx.fillText(CAST[k].n,375,112);font(15,1);ctx.fillStyle='#7fd8f0';ctx.fillText(c.n+'  ·  Lv '+h.lv,375,146);
   const nx=need(h.lv);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(375,174,220,8);ctx.fillStyle='#7fe8ff';ctx.fillRect(375,174,220*Math.min(1,h.exp/nx),8);font(11);ctx.fillStyle='#aaa';ctx.fillText('EXP '+h.exp+' / '+nx,605,171);
   const L1=h.lv-1,st=[['체력',Math.round(c.hp*(1+.1*L1))+h.arm*15],['공격',Math.round(c.atk*(1+.08*L1)+h.wpn*3)],['방어',c.def+Math.floor(L1/2)+h.arm*2],['속도',c.spd],['무기',h.wpn?'+'+h.wpn:'-'],['방어구',h.arm?'+'+h.arm:'-']];
   font(14);st.forEach((s,i)=>{const x=375+(i%3)*130,y=196+Math.floor(i/3)*26;ctx.fillStyle='#aaa';ctx.fillText(s[0],x,y);ctx.fillStyle='#fff';ctx.fillText(String(s[1]),x+50,y);});
-  ['K','U','I'].forEach((kk,i)=>{const id=c.sks[i],yy=256+i*19;font(13,1);ctx.fillStyle='#ffd34d';ctx.fillText(kk,245,yy);
+  ['K','U','I'].forEach((kk,i)=>{const id=c.sks[i],yy=256+i*19;font(13,1);ctx.fillStyle='#ffb26b';ctx.fillText(kk,245,yy);
     if(!id){font(13);ctx.fillStyle='#777';ctx.fillText('🔒 전직하면 새 기술을 배웁니다',265,yy);return;}
     const d=SK[id],lock=i===1&&h.lv<3;font(13,1);ctx.fillStyle=lock?'#888':'#9fe8ff';ctx.fillText(d.ic+' '+d.n+(lock?' (Lv3)':''),265,yy);font(12);ctx.fillStyle=lock?'#777':'#ccc';ctx.fillText(d.d+' · '+d.cd+'초',420,yy+1);});
-  {const U=ULT[k];font(13,1);ctx.fillStyle='#ffd34d';ctx.fillText('O',245,313);ctx.fillStyle='#ffcf6a';ctx.fillText('★ '+U.n,265,313);font(12);ctx.fillStyle='#ccc';ctx.fillText(U.d,420,314);}
+  {const U=ULT[k];font(13,1);ctx.fillStyle='#ffb26b';ctx.fillText('O',245,313);ctx.fillStyle='#ffcf6a';ctx.fillText('★ '+U.n,265,313);font(12);ctx.fillStyle='#ccc';ctx.fillText(U.d,420,314);}
   if(c.next){font(13,1);ctx.fillStyle=h.lv>=5?'#7fffd4':'#888';ctx.fillText(h.lv>=5?'▶ Enter: 전직하기 ('+c.next.map(n=>CLS[n].n).join(' / ')+')':'Lv 5가 되면 전직할 수 있습니다 → '+c.next.map(n=>CLS[n].n).join(' / '),245,340);}
-  else{font(13);ctx.fillStyle='#e6aa64';ctx.fillText('전직 완료',245,340);}
-  font(12);ctx.fillStyle='#887';ctx.textAlign='center';ctx.fillText('↑↓ 영웅 선택 · Enter 전직 · Esc 뒤로',W/2,H-14);
-  if(S.choose){ctx.fillStyle='rgba(8,6,5,.94)';ctx.fillRect(0,0,W,H);font(20,1);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(CAST[k].n+'의 새로운 길',W/2,70);
+  else{font(13);ctx.fillStyle='#7fd8f0';ctx.fillText('전직 완료',245,340);}
+  font(12);ctx.fillStyle='#6c80a0';ctx.textAlign='center';ctx.fillText('↑↓ 영웅 선택 · Enter 전직 · Esc 뒤로',W/2,H-14);
+  if(S.choose){ctx.fillStyle='rgba(4,8,20,.95)';ctx.fillRect(0,0,W,H);font(20,1);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(CAST[k].n+'의 새로운 길',W/2,70);
     c.next.forEach((n,i)=>{const cl=CLS[n],x=W/2-330+i*340,y=110,sel=i===S.ci;panel(x,y,320,260,sel);
-      ctx.textAlign='left';font(22,1);ctx.fillStyle=sel?'#ffd34d':'#fff';ctx.fillText(cl.n,x+20,y+20);
+      ctx.textAlign='left';font(22,1);ctx.fillStyle=sel?'#ffb26b':'#fff';ctx.fillText(cl.n,x+20,y+20);
       font(13);ctx.fillStyle='#ccc';[['체력',cl.hp],['공격',cl.atk],['방어',cl.def],['속도',cl.spd]].forEach((s,j)=>{ctx.fillText(s[0]+'  '+s[1],x+20+(j%2)*140,y+62+Math.floor(j/2)*22);});
       const ns=SK[cl.sks[2]];font(14,1);ctx.fillStyle='#9fe8ff';ctx.fillText('새 기술: '+ns.ic+' '+ns.n,x+20,y+118);font(13);ctx.fillStyle='#ddd';wrap(ns.d+'. '+cl.desc,280).forEach((l,j)=>ctx.fillText(l,x+20,y+144+j*20));});
     font(13);ctx.fillStyle='#aaa';ctx.textAlign='center';ctx.fillText('←→ 선택 · Enter 확정 (되돌릴 수 없음) · Esc 취소',W/2,H-40);}
@@ -1987,15 +2014,15 @@ function partyDraw(){
 function shopDraw(){
   ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);
   const L=save.joined,k=L[S.hs],h=save.heroes[k];
-  panel(60,86,680,350);ctx.textAlign='left';ctx.textBaseline='middle';font(20,1);ctx.fillStyle='#ffd34d';ctx.fillText('🛒 떠돌이 상인',80,110);
+  panel(60,86,680,350);ctx.textAlign='left';ctx.textBaseline='middle';font(20,1);ctx.fillStyle='#ffb26b';ctx.fillText('🛒 떠돌이 상인',80,110);
   font(14);ctx.fillStyle='#fff';ctx.textAlign='right';ctx.fillText('보유 '+save.gold+'G',720,110);
   ctx.textAlign='center';font(14,1);ctx.fillStyle='#ddd';ctx.fillText('강화할 영웅:  ◀  '+CAST[k].n+' ('+CLS[h.cls].n+')  ▶',W/2,146);
-  SHOP.forEach((it,i)=>{const y=186+i*46,sel=i===S.is,cost=it.cost(h),can=it.can(h);if(sel){ctx.fillStyle='rgba(255,211,77,.12)';rr(ctx,76,y-19,648,38,8);ctx.fill();}
-    ctx.textAlign='left';font(16,sel);ctx.fillStyle=can?(sel?'#ffd34d':'#fff'):'#777';ctx.fillText((sel?'▶ ':'  ')+it.n,90,y);
-    font(13);ctx.fillStyle='#aaa';ctx.fillText(it.own(h),290,y);ctx.textAlign='right';ctx.fillStyle=save.gold>=cost&&can?'#ffd34d':'#a66';ctx.fillText(can?cost+'G':'최대',708,y);});
+  SHOP.forEach((it,i)=>{const y=186+i*46,sel=i===S.is,cost=it.cost(h),can=it.can(h);if(sel){ctx.fillStyle='rgba(94,231,255,.12)';rr(ctx,76,y-19,648,38,8);ctx.fill();}
+    ctx.textAlign='left';font(16,sel);ctx.fillStyle=can?(sel?'#ffb26b':'#fff'):'#777';ctx.fillText(it.n,90,y);
+    font(13);ctx.fillStyle='#aaa';ctx.fillText(it.own(h),290,y);ctx.textAlign='right';ctx.fillStyle=save.gold>=cost&&can?'#ffb26b':'#a66';ctx.fillText(can?cost+'G':'최대',708,y);});
   ctx.textAlign='left';font(13);ctx.fillStyle='#ccc';ctx.fillText(SHOP[S.is].d,86,374);
   if(S.msg){font(13,1);ctx.fillStyle='#7fffd4';ctx.fillText(S.msg,86,404);}
-  font(12);ctx.fillStyle='#887';ctx.textAlign='center';ctx.fillText('↑↓ 물건 · ←→ 영웅 선택 · Enter 구입 · Esc 뒤로',W/2,H-14);
+  font(12);ctx.fillStyle='#6c80a0';ctx.textAlign='center';ctx.fillText('↑↓ 물건 · ←→ 영웅 선택 · Enter 구입 · Esc 뒤로',W/2,H-14);
 }
 
 // ================= 메인 루프 =================
@@ -2137,7 +2164,7 @@ function newQuest(){return QUESTS.some(q=>q.need()&&!(save.side||[]).includes(q.
 function startQuest(q){NEXTB={quest:q};startBattle(-1,q.map);}
 function questReward(q){if(!save.side)save.side=[];const first=!save.side.includes(q.id),r=q.rw;
   B.loot.gold+=first?r.gold:Math.round(r.gold*.4);B.loot.cores+=first?(r.cores||0):1;if(first&&r.potions)B.loot.potions+=r.potions;
-  if(first){save.side.push(q.id);if(r.aff)aff(r.aff[0],r.aff[1]);toast('의뢰 완료! 첫 보상을 받았다','#ffd34d');}}
+  if(first){save.side.push(q.id);if(r.aff)aff(r.aff[0],r.aff[1]);toast('의뢰 완료! 첫 보상을 받았다','#ffb26b');}}
 
 // ---------- 동료와 대화 ----------
 const TALKS=[
@@ -2175,18 +2202,18 @@ function talkUpdate(){const L=talkList();if(!L.length){S.sub=null;return;}S.ts=c
   if(OK()){const k=L[S.ts],t=nextTalk(k),ts=S.ts;if(!t){SFX.no();return;}SFX.ok();
     startStory(t.lines,'camp',()=>{if(!save.talks)save.talks=[];save.talks.push(t.id);aff(k,8);store();go('camp',{sel:1,sub:'talk',ts});});}}
 function talkDraw(){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,W,H);const L=talkList();
-  panel(70,60,660,L.length*62+70);ctx.textAlign='left';ctx.textBaseline='middle';font(19,1);ctx.fillStyle='#ffd34d';ctx.fillText('🔥 동료와 대화',92,86);
+  panel(70,60,660,L.length*62+70);ctx.textAlign='left';ctx.textBaseline='middle';font(19,1);ctx.fillStyle='#ffb26b';ctx.fillText('🔥 동료와 대화',92,86);
   font(12);ctx.fillStyle='#bbb';ctx.fillText('대화와 선택으로 유대가 깊어집니다. 30·60·100에서 능력이 생겨요.',250,86);
   L.forEach((k,i)=>{const y=110+i*62,sel=i===S.ts,a=(save.aff&&save.aff[k])||0,rk=rankOf(a),nt=nextTalk(k),lt=nextTalk(k,1);
-    if(sel){ctx.fillStyle='rgba(255,211,77,.1)';rr(ctx,82,y,636,56,10);ctx.fill();ctx.strokeStyle='rgba(255,211,77,.5)';ctx.lineWidth=1.2;rr(ctx,82,y,636,56,10);ctx.stroke();}
+    if(sel){ctx.fillStyle='rgba(94,231,255,.1)';rr(ctx,82,y,636,56,10);ctx.fill();ctx.strokeStyle='rgba(94,231,255,.5)';ctx.lineWidth=1.2;rr(ctx,82,y,636,56,10);ctx.stroke();}
     ctx.save();ctx.beginPath();ctx.arc(114,y+28,21,0,7);ctx.clip();drawPortrait(93,y+7,42,CAST[k]);ctx.restore();
-    font(15,1);ctx.fillStyle=sel?'#ffd34d':'#fff';ctx.textAlign='left';ctx.fillText(CAST[k].n,146,y+18);
+    font(15,1);ctx.fillStyle=sel?'#ffb26b':'#fff';ctx.textAlign='left';ctx.fillText(CAST[k].n,146,y+18);
     ctx.fillStyle='rgba(255,255,255,.1)';rr(ctx,146,y+34,220,9,4);ctx.fill();const bg=ctx.createLinearGradient(146,0,366,0);bg.addColorStop(0,'#ff7aa8');bg.addColorStop(1,'#ffd1e0');ctx.fillStyle=bg;rr(ctx,146,y+34,Math.max(4,220*a/100),9,4);ctx.fill();
     ctx.fillStyle='rgba(0,0,0,.6)';[30,60].forEach(v=>ctx.fillRect(146+220*v/100,y+33,2,11));
     font(11,1);ctx.fillStyle='#ffb3cc';ctx.fillText('♥ '+a+'  ·  '+(rk?rk+'단계 '+BOND_TXT[rk]:'아직 서먹함'),376,y+38);
     font(13,1);ctx.textAlign='right';if(nt){ctx.fillStyle=Math.sin(GT*5)>0?'#7fffd4':'#bfffe8';ctx.fillText('★ 새 이야기',706,y+18);}
     else{ctx.fillStyle='#8a7a6a';font(12);ctx.fillText(lt?CH[lt.ch-1].label+' 클리어 후 이야기':'모든 이야기를 나눴다',706,y+18);}});
-  font(12);ctx.fillStyle='#887';ctx.textAlign='center';ctx.fillText('↑↓ 선택 · Enter 대화 · Esc 뒤로',W/2,H-14);}
+  font(12);ctx.fillStyle='#6c80a0';ctx.textAlign='center';ctx.fillText('↑↓ 선택 · Enter 대화 · Esc 뒤로',W/2,H-14);}
 
 // ---------- 잿빛 균열 (매번 달라지는 도전) ----------
 const RELICS=[{id:'blade',ic:'⚔',n:'과충전 칼날',d:'영웅 공격력 +15%'},{id:'plate',ic:'🛡',n:'강철 외피',d:'영웅 방어력 +4'},{id:'vital',ic:'❤',n:'생명 증폭기',d:'영웅 최대 체력 +20%'},
@@ -2226,19 +2253,19 @@ function relicDraw(dt){drawBG('rift');ctx.fillStyle='rgba(6,6,14,.62)';ctx.fillR
     ctx.strokeStyle=sel?'#8ff6ff':'rgba(143,246,255,.3)';ctx.lineWidth=sel?2.5:1.2;if(sel){ctx.shadowColor='#4ff';ctx.shadowBlur=16;}rr(ctx,x,y+lift,w,h,14);ctx.stroke();ctx.shadowBlur=0;
     font(44);ctx.fillStyle='#fff';ctx.fillText(r.ic,x+w/2,y+58+lift);font(17,1);ctx.fillStyle=sel?'#8ff6ff':'#eef';ctx.fillText(r.n,x+w/2,y+110+lift);
     font(13);ctx.fillStyle='#ccd';wrap(r.d,w-30).forEach((l,j)=>ctx.fillText(l,x+w/2,y+138+j*18+lift));
-    const own=RUN.rel[r.id]||0;if(own){font(11,1);ctx.fillStyle='#ffd34d';ctx.fillText('보유 ×'+own+' → ×'+(own+1),x+w/2,y+h-16+lift);}});
+    const own=RUN.rel[r.id]||0;if(own){font(11,1);ctx.fillStyle='#ffb26b';ctx.fillText('보유 ×'+own+' → ×'+(own+1),x+w/2,y+h-16+lift);}});
   const ex=S.sel===3;ctx.fillStyle=ex?'rgba(255,180,90,.18)':'rgba(255,255,255,.05)';rr(ctx,W/2-150,352,300,38,10);ctx.fill();ctx.strokeStyle=ex?'#ffb45a':'rgba(255,255,255,.2)';ctx.lineWidth=1.5;rr(ctx,W/2-150,352,300,38,10);ctx.stroke();
-  font(15,ex);ctx.fillStyle=ex?'#ffd34d':'#ccc';ctx.fillText('⤴ 균열에서 나가기 (보상 전부 확정)',W/2,371);
+  font(15,ex);ctx.fillStyle=ex?'#ffb26b':'#ccc';ctx.fillText('⤴ 균열에서 나가기 (보상 전부 확정)',W/2,371);
   const own=Object.keys(RUN.rel);if(own.length){font(12);ctx.fillStyle='#9ab';ctx.fillText('장착 중: '+own.map(id=>{const r=RELICS.find(x=>x.id===id);return r.ic+r.n+(RUN.rel[id]>1?'×'+RUN.rel[id]:'');}).join('  '),W/2,414);}
   font(12);ctx.fillStyle='#778';ctx.fillText('←→ 고르기 · ↓ 나가기 · Enter 결정   |   쓰러지면 모은 보상의 절반만 가져갑니다',W/2,H-16);}
 function riftendUpdate(dt){S.t+=dt;if(S.t>.8&&OK()){SFX.ok();worldEnter();}}
 function riftendDraw(){drawBG('rift');ctx.fillStyle='rgba(6,6,14,.66)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.textBaseline='middle';
   font(32,1);ctx.fillStyle=S.dead?'#ff8a7a':'#8ff6ff';ctx.fillText(S.dead?'균열에 삼켜졌다…':'무사히 귀환했다',W/2,120);
   font(18);ctx.fillStyle='#fff';ctx.fillText('도달: '+Math.max(0,S.floor)+'층   ·   최고 기록 '+save.rift.best+'층',W/2,180);
-  font(17,1);ctx.fillStyle='#8ff6ff';ctx.fillText('+'+S.c+' 성핵 파편',W/2,232);ctx.fillStyle='#ffd34d';ctx.fillText('+'+S.g+' G',W/2,264);
+  font(17,1);ctx.fillStyle='#8ff6ff';ctx.fillText('+'+S.c+' 성핵 파편',W/2,232);ctx.fillStyle='#ffb26b';ctx.fillText('+'+S.g+' G',W/2,264);
   if(S.dead){font(13);ctx.fillStyle='#bbb';ctx.fillText('쓰러져서 모은 보상의 절반을 가져왔습니다. 경험치는 그대로 남아요.',W/2,300);}
   font(13);ctx.fillStyle='#aab';ctx.fillText('성핵 파편은 리스강 마을의 마도 공방에서 장비를 만드는 데 씁니다.',W/2,330);
-  if(S.t>.8){font(14);ctx.fillStyle='#e6aa64';ctx.fillText('Enter 로 월드맵',W/2,H-40);}}
+  if(S.t>.8){font(14);ctx.fillStyle='#7fd8f0';ctx.fillText('Enter 로 월드맵',W/2,H-40);}}
 
 // ---------- 월드맵 ----------
 const WN=[{id:'village',n:'하르벤',ci:0,x:96,y:346},{id:'forest',n:'잿빛 숲',ci:1,x:232,y:318},{id:'ruin',n:'별의 유적',type:'ruin',x:118,y:214,open:()=>save.ch>=2},
@@ -2273,25 +2300,25 @@ function worldDraw(dt){drawBG('world');ctx.fillStyle='rgba(14,12,26,.42)';ctx.fi
   ctx.save();ctx.lineCap='round';for(const e of WE){const a=wNode(e[0]),b=wNode(e[1]);if(!wOpen(a)||!wOpen(b))continue;
     ctx.strokeStyle='rgba(10,14,24,.6)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
     ctx.strokeStyle='rgba(130,240,255,.8)';ctx.lineWidth=2;ctx.setLineDash([7,9]);ctx.lineDashOffset=-GT*28;ctx.shadowColor='#5ff';ctx.shadowBlur=6;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);ctx.shadowBlur=0;}ctx.restore();
-  for(const n of WN){if(!wOpen(n))continue;const main=n.ci!=null,next=main&&n.ci===save.ch,done=main&&n.ci<save.ch,col=next?'#ffd34d':done?'#7fe8d0':n.type==='rift'?'#c58aff':n.type==='ruin'?'#8ff6ff':'#ffb88a';
+  for(const n of WN){if(!wOpen(n))continue;const main=n.ci!=null,next=main&&n.ci===save.ch,done=main&&n.ci<save.ch,col=next?'#ffb26b':done?'#7fe8d0':n.type==='rift'?'#c58aff':n.type==='ruin'?'#8ff6ff':'#ffb88a';
     const pulse=next||((n.type==='town'&&newQuest())||(n.type==='ruin'&&!save.joined.includes('nuri')))?1+.12*Math.sin(GT*5):1;
     ctx.save();ctx.shadowColor=col;ctx.shadowBlur=next?18:10;ctx.fillStyle='rgba(12,14,24,.92)';ctx.beginPath();ctx.arc(n.x,n.y,14*pulse,0,7);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.stroke();ctx.restore();
     font(13);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(main?(done?'✓':'⚔'):n.type==='town'?'🏘':n.type==='ruin'?'⚙':'🌀',n.x,n.y+1);
     font(11,1);const lb=(main?CH[n.ci].label+' ':'')+n.n,lw=ctx.measureText(lb).width+12;ctx.fillStyle='rgba(8,10,18,.75)';rr(ctx,n.x-lw/2,n.y+18,lw,17,6);ctx.fill();ctx.fillStyle=col;ctx.fillText(lb,n.x,n.y+27);
-    if(next||(n.type==='ruin'&&!save.joined.includes('nuri'))){const by=n.y-30+Math.sin(GT*4)*3;font(16,1);ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText('!',n.x,by);ctx.fillStyle=next?'#ffd34d':'#8ff6ff';ctx.fillText('!',n.x,by);}}
+    if(next||(n.type==='ruin'&&!save.joined.includes('nuri'))){const by=n.y-30+Math.sin(GT*4)*3;font(16,1);ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText('!',n.x,by);ctx.fillStyle=next?'#ffb26b':'#8ff6ff';ctx.fillText('!',n.x,by);}}
   let px,py;const c=wNode(S.cur);if(S.mv){const a=wNode(S.mv.from),b=wNode(S.mv.to),k=S.mv.t<.5?2*S.mv.t*S.mv.t:1-Math.pow(-2*S.mv.t+2,2)/2;px=a.x+(b.x-a.x)*k;py=a.y+(b.y-a.y)*k;}else{px=c.x;py=c.y;}
   const fx=S.mv?Math.sign(wNode(S.mv.to).x-wNode(S.mv.from).x)||1:1;
-  ctx.fillStyle='rgba(255,211,77,.25)';ctx.beginPath();ctx.ellipse(px,py+2,16,6,0,0,7);ctx.fill();
+  ctx.fillStyle='rgba(94,231,255,.25)';ctx.beginPath();ctx.ellipse(px,py+2,16,6,0,0,7);ctx.fill();
   drawHumanoid({id:999,x:px,y:py-14,r:12,face:{x:fx,y:.2},cloth:CAST.rian.cloth,skin:CAST.rian.skin,hair:CAST.rian.hair,look:CAST.rian,w:CLS[save.heroes.rian.cls].w,swing:0,moving:!!S.mv},GT,.95);
-  ctx.textAlign='left';ctx.textBaseline='top';panel(12,12,260,62);font(15,1);ctx.fillStyle='#ffd34d';ctx.fillText('🗺 엘라나 왕국',24,19);
+  ctx.textAlign='left';ctx.textBaseline='top';panel(12,12,260,62);font(15,1);ctx.fillStyle='#ffb26b';ctx.fillText('🗺 엘라나 왕국',24,19);
   font(12);ctx.fillStyle='#ddd';ctx.fillText(save.gold+'G  ·  성핵 '+(save.cores||0)+'  ·  회복약 '+save.potions,24,42);ctx.fillStyle='#9fe8ff';ctx.textAlign='right';ctx.fillText('별조각 '+save.shards.length+'/6',262,19);
   const goal=save.ch<CH.length?'다음 목표: '+CH[save.ch].label+' '+CH[save.ch].title:'모든 이야기 완료 — 잿빛 균열의 끝을 노려 보세요';
-  font(13,1);const gw=ctx.measureText(goal).width+26;ctx.fillStyle='rgba(10,12,20,.8)';rr(ctx,W-gw-12,14,gw,28,14);ctx.fill();ctx.strokeStyle='rgba(255,211,77,.5)';ctx.lineWidth=1;rr(ctx,W-gw-12,14,gw,28,14);ctx.stroke();ctx.fillStyle='#ffd34d';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(goal,W-25,28);
+  font(13,1);const gw=ctx.measureText(goal).width+26;ctx.fillStyle='rgba(10,12,20,.8)';rr(ctx,W-gw-12,14,gw,28,14);ctx.fill();ctx.strokeStyle='rgba(94,231,255,.5)';ctx.lineWidth=1;rr(ctx,W-gw-12,14,gw,28,14);ctx.stroke();ctx.fillStyle='#ffb26b';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(goal,W-25,28);
   if(!S.mv){const n=c,main=n.ci!=null;panel(12,H-78,430,64,true);ctx.textAlign='left';ctx.textBaseline='top';font(16,1);ctx.fillStyle='#fff';ctx.fillText((main?CH[n.ci].label+' · ':'')+n.n,26,H-70);
     font(12);ctx.fillStyle='#bbb';let st=WDESC[n.id];if(main){st+=n.ci===save.ch?'  ▶ 다음 이야기':'  ✓ 클리어';const sid=SHARD_OF[n.ci];if(sid&&n.ci<save.ch)st+=save.shards.includes(sid)?'  ✦ 별조각':'  ✧ 별조각 미발견';}
-    if(n.type==='rift')st+='  최고 '+((save.rift&&save.rift.best)||0)+'층';ctx.fillText(st,26,H-46);font(11);ctx.fillStyle='#e6aa64';ctx.fillText('Enter 행동 · 방향키 이동 · Esc 타이틀',26,H-28);}
+    if(n.type==='rift')st+='  최고 '+((save.rift&&save.rift.best)||0)+'층';ctx.fillText(st,26,H-46);font(11);ctx.fillStyle='#7fd8f0';ctx.fillText('Enter 행동 · 방향키 이동 · Esc 타이틀',26,H-28);}
   if(S.pop){const it=S.pop.items,w=400,h=it.length*40+24,x=W-w-16,y=H-h-16;ornateBox(x,y,w,h);ctx.textAlign='left';ctx.textBaseline='middle';
-    it.forEach((o,i)=>{const yy=y+32+i*40,sel=i===S.pop.sel;if(sel){ctx.fillStyle='rgba(255,211,77,.13)';rr(ctx,x+10,yy-16,w-20,32,8);ctx.fill();}font(14,sel);ctx.fillStyle=sel?'#ffd34d':'#ddd';ctx.fillText((sel?'▶ ':'  ')+o.t,x+20,yy);});}}
+    it.forEach((o,i)=>{const yy=y+32+i*40,sel=i===S.pop.sel;if(sel){ctx.fillStyle='rgba(94,231,255,.13)';rr(ctx,x+10,yy-16,w-20,32,8);ctx.fill();}font(14,sel);ctx.fillStyle=sel?'#ffb26b':'#ddd';ctx.fillText(o.t,x+20,yy);});}}
 
 // ---------- 리스강 마을: 상점 · 마도 공방 · 의뢰판 ----------
 const VELL_INTRO=[['vell','어서 와. 리스강 마도 공방, 주인 벨이야.'],['vell','유적에서 나온 성핵 파편, 그거 그냥 돌멩이 아니야. 제대로 깎으면 사람 심장보다 힘차게 뛰지.'],['vell','파편을 가져오면 장비를 만들어 줄게. 체력, 기술 회복, 필살기 충전 — 골라.'],['vell','파편은 고대 기계를 부수거나, 의뢰를 하거나… 동쪽 "잿빛 균열"에서 많이 나와. 위험하지만.'],['SYS','마도 공방: 성핵 파편으로 영웅마다 장비 3종을 5단계까지 강화할 수 있습니다.']];
@@ -2308,25 +2335,25 @@ function forgeDraw(){ctx.fillStyle='rgba(6,8,14,.55)';ctx.fillRect(0,0,W,H);cons
   GEAR.forEach((p,i)=>{const y=200+i*62,sel=i===S.is,lv=g[p.id];if(sel){ctx.fillStyle='rgba(143,246,255,.1)';rr(ctx,56,y-24,460,52,10);ctx.fill();ctx.strokeStyle='rgba(143,246,255,.6)';ctx.lineWidth=1.5;rr(ctx,56,y-24,460,52,10);ctx.stroke();}
     font(22);ctx.fillStyle='#8ff6ff';ctx.textAlign='center';ctx.fillText(p.ic,84,y);ctx.textAlign='left';font(15,1);ctx.fillStyle=sel?'#8ff6ff':'#fff';ctx.fillText(p.n,108,y-8);font(12);ctx.fillStyle='#aab';ctx.fillText(p.d+' (단계마다)',108,y+12);
     for(let j=0;j<5;j++){ctx.fillStyle=j<lv?'#8ff6ff':'rgba(255,255,255,.14)';ctx.beginPath();ctx.arc(330+j*20,y-6,6,0,7);ctx.fill();}
-    font(12,1);ctx.fillStyle=lv>=5?'#ffd34d':(save.cores||0)>=gearCost(lv)?'#7fffd4':'#ff9a8a';ctx.fillText(lv>=5?'완성':'성핵 '+gearCost(lv),330,y+14);});
+    font(12,1);ctx.fillStyle=lv>=5?'#ffb26b':(save.cores||0)>=gearCost(lv)?'#7fffd4':'#ff9a8a';ctx.fillText(lv>=5?'완성':'성핵 '+gearCost(lv),330,y+14);});
   drawPortrait(560,110,170,CAST.vell);if(S.fl>0){S.fl-=1/60;ctx.fillStyle='rgba(143,246,255,'+S.fl*.35+')';rr(ctx,560,110,170,170,12);ctx.fill();}
   font(13);ctx.fillStyle='#ffd9b0';ctx.textAlign='left';wrap(S.msg||'"파편만 있으면 뭐든 만들어 주지. 뭘 강화할래?"',180).forEach((l,i)=>ctx.fillText(l,558,306+i*20));
   font(11);ctx.fillStyle='#889';ctx.fillText('장비 효과는 모든 전투에 적용됩니다.',558,400);
-  font(12);ctx.fillStyle='#887';ctx.textAlign='center';ctx.fillText('←→ 영웅 · ↑↓ 장비 · Enter 강화 · Esc 나가기',W/2,H-14);}
+  font(12);ctx.fillStyle='#6c80a0';ctx.textAlign='center';ctx.fillText('←→ 영웅 · ↑↓ 장비 · Enter 강화 · Esc 나가기',W/2,H-14);}
 function questUpdate(){const L=QUESTS.filter(q=>q.need());if(!L.length){if(ESC()||OK())worldEnter();return;}S.qs=clamp(S.qs,0,L.length-1);
   if(UP()){S.qs=(S.qs+L.length-1)%L.length;SFX.sel();}if(DOWN()){S.qs=(S.qs+1)%L.length;SFX.sel();}if(ESC()||P('KeyX')){SFX.sel();worldEnter();return;}
   if(OK()){SFX.ok();startQuest(L[S.qs]);}}
-function questDraw(){ctx.fillStyle='rgba(8,6,4,.62)';ctx.fillRect(0,0,W,H);const L=QUESTS.filter(q=>q.need()),done=save.side||[];
-  panel(40,40,720,400);ctx.textAlign='left';ctx.textBaseline='middle';font(20,1);ctx.fillStyle='#ffd34d';ctx.fillText('📜 의뢰판',62,66);font(12);ctx.fillStyle='#bbb';ctx.fillText('처음 완료하면 큰 보상, 다시 하면 작은 보상을 받아요.',160,67);
+function questDraw(){ctx.fillStyle='rgba(4,8,20,.66)';ctx.fillRect(0,0,W,H);const L=QUESTS.filter(q=>q.need()),done=save.side||[];
+  panel(40,40,720,400);ctx.textAlign='left';ctx.textBaseline='middle';font(20,1);ctx.fillStyle='#ffb26b';ctx.fillText('📜 의뢰판',62,66);font(12);ctx.fillStyle='#bbb';ctx.fillText('처음 완료하면 큰 보상, 다시 하면 작은 보상을 받아요.',160,67);
   if(!L.length){font(15);ctx.fillStyle='#ccc';ctx.fillText('아직 붙은 의뢰가 없다. 이야기를 더 진행해 보자.',62,120);}
-  L.forEach((q,i)=>{const y=106+i*44,sel=i===S.qs,d=done.includes(q.id);if(sel){ctx.fillStyle='rgba(255,211,77,.12)';rr(ctx,54,y-18,340,38,8);ctx.fill();}
-    font(15,sel);ctx.fillStyle=sel?'#ffd34d':'#eee';ctx.fillText((sel?'▶ ':'  ')+q.n,66,y);font(12,1);ctx.textAlign='right';ctx.fillStyle=d?'#7fe8d0':'#ff9a6a';ctx.fillText(d?'✓ 완료':'● 새 의뢰',386,y);ctx.textAlign='left';});
+  L.forEach((q,i)=>{const y=106+i*44,sel=i===S.qs,d=done.includes(q.id);if(sel){ctx.fillStyle='rgba(94,231,255,.12)';rr(ctx,54,y-18,340,38,8);ctx.fill();}
+    font(15,sel);ctx.fillStyle=sel?'#ffb26b':'#eee';ctx.fillText(q.n,66,y);font(12,1);ctx.textAlign='right';ctx.fillStyle=d?'#7fe8d0':'#ff9a6a';ctx.fillText(d?'✓ 완료':'● 새 의뢰',386,y);ctx.textAlign='left';});
   const q=L[S.qs];if(q){const d=done.includes(q.id);ctx.fillStyle='rgba(255,255,255,.05)';rr(ctx,410,88,330,330,10);ctx.fill();
     drawPortrait(424,102,64,CAST[q.who]);font(16,1);ctx.fillStyle='#fff';ctx.fillText(q.n,500,118);font(12);ctx.fillStyle='#bbb';ctx.fillText('의뢰인: '+CAST[q.who].n+'  ·  장소: '+(wNode(q.map)||{n:q.map}).n,500,142);
     font(14);ctx.fillStyle='#e8dcc8';wrap('"'+q.desc+'"',300).forEach((l,i)=>ctx.fillText(l,424,196+i*22));
     const r=q.rw,rw=d?['골드 '+Math.round(r.gold*.4),'성핵 1']:['골드 '+r.gold,r.cores?'성핵 '+r.cores:null,r.potions?'회복약 '+r.potions:null,r.aff?CAST[r.aff[0]].n+' 유대 +'+r.aff[1]:null].filter(Boolean);
-    font(13,1);ctx.fillStyle='#ffd34d';ctx.fillText(d?'재도전 보상':'첫 완료 보상',424,320);font(13);ctx.fillStyle='#fff';rw.forEach((t,i)=>ctx.fillText('· '+t,424,344+i*20));}
-  font(12);ctx.fillStyle='#887';ctx.textAlign='center';ctx.fillText('↑↓ 선택 · Enter 수락 · Esc 나가기',W/2,H-14);}
+    font(13,1);ctx.fillStyle='#ffb26b';ctx.fillText(d?'재도전 보상':'첫 완료 보상',424,320);font(13);ctx.fillStyle='#fff';rw.forEach((t,i)=>ctx.fillText('· '+t,424,344+i*20));}
+  font(12);ctx.fillStyle='#6c80a0';ctx.textAlign='center';ctx.fillText('↑↓ 선택 · Enter 수락 · Esc 나가기',W/2,H-14);}
 
 // ---------- 전투 위 덧그림 ----------
 function v2Overlay(){if(!B)return;
