@@ -2426,9 +2426,10 @@ cv.focus();
     const g=u.ult||0,full=g>=100;ub.classList.toggle('full',full);ub.textContent=full?'★':Math.floor(g)+'%';
     cb.textContent={charge:'돌격',follow:'따라',hold:'대기'}[B.mode];},120);
 })();
+const META={"archer": [913, 0.587], "archer_atk": [906, 0.565], "ash": [867, 0.443], "ash_atk": [829, 0.442], "bron": [855, 0.579], "bron_atk": [922, 0.369], "rian": [887, 0.648], "rian_atk": [896, 0.573], "sera": [984, 0.541], "sera_atk": [984, 0.541], "tree1": [961, 0.477], "tree2": [979, 0.552], "tree3": [819, 0.534], "wolf": [940, 0.618], "wolf_atk": [888, 0.228]};
 
 // ===== 1장 전투 견본 (요즘 RPG 화면) — 견본 파일에만 들어감, 전투 규칙은 그대로 =====
-const SPR={};for(const n of ['rian','sera','bron','wolf','ash','archer','tree1','tree2','tree3']){const i=new Image();i.src='sample/'+n+'.webp';SPR[n]=i;}
+const SPR={};for(const n of ['rian','sera','bron','wolf','ash','archer','tree1','tree2','tree3','rian_atk','sera_atk','bron_atk','wolf_atk','ash_atk','archer_atk']){const i=new Image();i.src='sample/'+n+'.webp';SPR[n]=i;}
 const ok=n=>SPR[n]&&SPR[n].complete&&SPR[n].naturalWidth;
 const ZOOM=1.6;
 
@@ -2463,16 +2464,32 @@ drawUnit=function(u,t){
   ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(u.x,fy,u.r*1.25,u.r*.5,0,0,7);ctx.fill();
   if(u===B.ctrl&&u.alive){ctx.save();ctx.translate(u.x,fy);ctx.scale(1,.42);ctx.shadowColor='#5ee7ff';ctx.shadowBlur=12;ctx.strokeStyle='#8ff3ff';ctx.lineWidth=3;ctx.setLineDash([16,8]);ctx.lineDashOffset=-t*30;ctx.beginPath();ctx.arc(0,0,u.r*1.75,0,7);ctx.stroke();ctx.restore();}
   else if(u.alive){ctx.strokeStyle=ally?'rgba(94,231,255,.55)':'rgba(255,70,80,.7)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(u.x,fy,u.r*1.2,u.r*.48,0,0,7);ctx.stroke();}
-  // 움직임: 걷기 통통, 숨쉬기, 공격 돌진, 맞으면 밀림
-  const ph=t*13+u.id,mv=u.moving&&u.alive,hop=mv?Math.abs(Math.sin(ph))*5:0,br=1+(mv?0:Math.sin(t*2.6+u.id)*.022);
-  const atk=u.swing>0?Math.sin((1-u.swing/.18)*Math.PI):0,wind=u.windT>0?1-u.windT/(u.windMax||.3):0;
-  let dx=u.face.x*(atk*11-wind*5),dy=u.face.y*(atk*7),rot=(mv?Math.sin(ph)*.07:0)+(u.flip?-1:1)*(atk*.22-wind*.16),sx=1,sy=br;
-  if(u.hurtT>0){const q=u.hurtT/.13;dx-=u.face.x*5*q;sx=1+.14*q;sy=br-.12*q;}
-  if(!u.alive&&u.side==='enemy'){const k=Math.min(1,u.deadT/.5);rot=(u.flip?1:-1)*k*1.3;dy+=k*6;}
-  ctx.save();ctx.translate(u.x+dx,fy+dy-hop-(u.z||0));ctx.rotate(rot);ctx.scale((u.flip?-1:1)*sx,sy);
+  // 움직임: 걷기·숨쉬기 + 공격(준비 → 휘두르기 → 되돌아오기)
+  const ph=t*13+u.id,mv=u.moving&&u.alive,br=1+(mv?0:Math.sin(t*2.6+u.id)*.022),shoot=u.ranged||key==='sera'||key==='archer';
+  if(u.swing>(u.prevSwing||0)+.01)u.animT=t;u.prevSwing=u.swing;
+  const D=.4,at=u.alive&&u.animT!==undefined&&t-u.animT<D?(t-u.animT)/D:-1,wind=u.windT>0?1-u.windT/(u.windMax||.3):0;
+  const out=x=>1-Math.pow(1-x,3),io=x=>x*x*(3-2*x),dir=u.flip?-1:1;
+  let reach=0,back=wind*6,lean=-wind*.14,pose=0,sx=1,sy=br,lift=0;
+  if(at>=0){
+    if(shoot){pose=at<.75?1:0;const r=at<.2?0:Math.sin(Math.min(1,(at-.2)/.55)*Math.PI);back=r*6;lean=-r*.06;}
+    else if(at<.16){const k=io(at/.16);back=7*k;lean=-.16*k;sx=1-.05*k;sy=br+.05*k;}
+    else if(at<.42){const k=out((at-.16)/.26);pose=1;back=7*(1-k);reach=17*k;lean=-.16+.3*k;sx=1+.08*Math.sin(k*Math.PI);sy=br-.06*Math.sin(k*Math.PI);if(key==='wolf')lift=Math.sin(k*Math.PI)*9;}
+    else{const k=io((at-.42)/.58);pose=at<.72?1:0;reach=17*(1-k);lean=.14*(1-k);}
+  }
+  const hop=(mv&&at<0?Math.abs(Math.sin(ph))*5:0)+lift;
+  let dx=u.face.x*(reach-back),dy=u.face.y*(reach-back)*.6,rot=(mv&&at<0?Math.sin(ph)*.07:0)+dir*lean;
+  if(u.hurtT>0){const q=u.hurtT/.13;dx-=u.face.x*5*q;sx*=1+.12*q;sy*=1-.1*q;}
+  if(!u.alive&&u.side==='enemy'){const k=Math.min(1,u.deadT/.5);rot=-dir*k*1.3;dy+=k*6;}
+  const ak=key+'_atk',use=pose&&ok(ak),pim=use?SPR[ak]:im,mi=META[use?ak:key],m0=META[key],ph2=use&&mi&&m0?h*clamp(mi[0]/m0[0],.82,1.18):h,pw=ph2*pim.naturalWidth/pim.naturalHeight,ax=mi?(ak==="wolf_atk"&&use?.52:mi[1]):.5;
+  ctx.save();ctx.translate(u.x+dx,fy+dy-hop-(u.z||0));ctx.rotate(rot);ctx.scale(dir*sx,sy);
   if(u.flash>0)ctx.filter='brightness(2.6) saturate(.4)';else if(u.slowT>0)ctx.filter='hue-rotate(160deg) brightness(1.15)';else if(u.rageT>0)ctx.filter='saturate(1.8) brightness(1.15) hue-rotate(-14deg)';
-  ctx.drawImage(im,-w/2,-h+3,w,h);ctx.restore();
-  if(atk>.3&&u.alive){ctx.save();ctx.globalCompositeOperation='lighter';const a=Math.atan2(u.face.y,u.face.x);ctx.strokeStyle=ally?'rgba(140,235,255,'+atk*.8+')':'rgba(255,110,80,'+atk*.7+')';ctx.lineCap='round';ctx.lineWidth=6*atk;ctx.beginPath();ctx.arc(u.x,u.y-h*.28,u.r*2.1,a-.9,a+.9);ctx.stroke();ctx.restore();}
+  ctx.drawImage(pim,-pw*ax,-ph2+3,pw,ph2);ctx.restore();
+  // 휘두른 자국: 위에서 아래로 그려졌다가 사라지는 초승달
+  if(!shoot&&at>=.16&&at<.72){const k=out(Math.min(1,(at-.16)/.26)),fade=at<.42?1:1-(at-.42)/.3,R=u.r*2.5,base=Math.atan2(u.face.y,u.face.x),sd=u.flip?-1:1,a0=base-1.35*sd,a1=a0+2.6*k*sd,cx=u.x+dx,cy=fy-h*.34+dy;
+    ctx.save();ctx.globalCompositeOperation='lighter';const col=ally?'150,230,255':'255,120,90';
+    for(let i=0;i<7;i++){const p0=a0+(a1-a0)*i/7,p1=a0+(a1-a0)*(i+1)/7+.02*sd;ctx.strokeStyle='rgba('+col+','+fade*.85*(i+1)/7+')';ctx.lineWidth=1.5+9*(i+1)/7;ctx.beginPath();ctx.arc(cx,cy,R,p0,p1,sd<0);ctx.stroke();}
+    ctx.strokeStyle='rgba(255,255,255,'+fade*.9+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,R+3,a0+(a1-a0)*.45,a1,sd<0);ctx.stroke();ctx.restore();}
+  if(shoot&&at>=.18&&at<.45){const k=(at-.18)/.27,mx=u.x+dx+u.face.x*u.r*1.8,my=fy-h*.45+u.face.y*u.r;ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(255,230,170,'+(1-k)+')';ctx.lineWidth=2;for(let i=-2;i<=2;i++){const a=Math.atan2(u.face.y,u.face.x)+i*.45;ctx.beginPath();ctx.moveTo(mx+Math.cos(a)*(3+k*8),my+Math.sin(a)*(3+k*8));ctx.lineTo(mx+Math.cos(a)*(8+k*14),my+Math.sin(a)*(8+k*14));ctx.stroke();}ctx.restore();}
   if(u.alive&&wind>0){font(17,1);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.strokeText('!',u.x,fy-h-14);ctx.fillStyle=wind>.6?'#fff':'#ff4a3a';ctx.fillText('!',u.x,fy-h-14);}
   if(u.alive&&u.stun>0){font(13,1);ctx.textAlign='center';ctx.fillStyle='#ffd27a';ctx.fillText('✦',u.x+Math.cos(t*12)*10,fy-h-4+Math.sin(t*12)*3);}
   if(u.alive&&(ally||u.hp<u.maxhp||u.aggro)){const bw=u.boss?56:u.kind==='hero'?34:28,by=fy-h-5-hop,p=Math.max(0,u.hp/u.maxhp);
