@@ -625,7 +625,7 @@ function shopKey(a){const L=[...cardsEl.children,...(S.mode==='shop'?[goEl]:[])]
  L[clamp(j,0,last)].focus()}
 /* ───────── 입력 ───────── */
 const held={},buf={},KEY={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',KeyJ:'atk',KeyZ:'atk',KeyK:'kick',KeyX:'kick',Space:'jump',KeyL:'dodge',KeyC:'dodge',ShiftLeft:'dodge',KeyI:'spc',KeyV:'spc',Enter:'ok'};
-const tap={l:-99,r:-99,u:0,d:0};let sDir='',downAt=-99,cmdAt=-99,leftAt=-99,cmd2At=-99;const dirTap=a=>{if(a==='l')leftAt=S.blink;else if(a==='r'){if(S.blink-leftAt<=24)cmd2At=S.blink;leftAt=-99}else if(a==='d')downAt=S.blink;else{if(S.blink-downAt<=24)cmdAt=S.blink;downAt=-99}},cmdIn=()=>S.blink-cmdAt<=22,cmd2In=()=>S.blink-cmd2At<=22;let ax=0,ay=0,stickRun=false;
+const tap={l:-99,r:-99,u:0,d:0};let sDir='',downAt=-99,cmdAt=-99,sideAt=-99,side='',cmd2At=-99;const dirTap=a=>{if(a==='l'||a==='r'){if(side!==a&&S.blink-sideAt<=24)cmd2At=S.blink;side=a;sideAt=S.blink}else if(a==='d')downAt=S.blink;else{if(S.blink-downAt<=24)cmdAt=S.blink;downAt=-99}},cmdIn=()=>S.blink-cmdAt<=22,cmd2In=()=>S.blink-cmd2At<=22;let ax=0,ay=0,stickRun=false;
 function press(a){audio();
  if(S.mode==='shop'||S.mode==='level'){shopKey(a);return}
  if(S.mode!=='act'){if(S.mode==='title'&&a==='dodge'&&nightOpen()){startNight();return}if(S.mode==='title'&&a==='kick'&&+store.get('page')>0){startGame(+store.get('page'));return}if(['atk','jump','ok','kick'].includes(a))advance();return}
