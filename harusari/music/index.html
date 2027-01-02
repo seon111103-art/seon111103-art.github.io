@@ -12,13 +12,13 @@ button{width:64px;height:64px;border-radius:50%;border:3px solid var(--ink);back
 svg{width:26px;height:26px;fill:#fff}h2{font-size:1.15rem;margin:0}progress{grid-column:1/-1;width:100%;height:10px;margin-top:10px;accent-color:var(--primary)}
 @media(max-width:400px){body{font-size:16px}}
 </style></head><body><main>
-<h1>노래 고르기</h1><p>싸울 때 나오는 노래 후보예요. 마음에 드는 번호를 알려 주세요. 여러 번 반복해서 들어 보면 더 좋아요.</p>
-<ul id="l"></ul><p>끝까지 가면 처음부터 다시 나와요.</p></main>
+<h1>노래 고르기</h1><p>4번을 느리고 잔잔하게 바꿨어요. 가, 나, 다 가운데 마음에 드는 것을 알려 주세요.</p>
+<ul id="l"></ul><p>끝까지 가면 처음부터 다시 나와요.<br>악기 소리: FluidR3 GM (CC BY 3.0)</p></main>
 <script>
-const L=[['1번 퇴근길','느긋하고 나른한 노래. 부드러운 전자 피아노와 느린 북'],['2번 통기타','따뜻하고 담담한 노래. 기타 줄을 한 줄씩 뜯어요'],['3번 편의점 커피','카페 같은 가벼운 보사노바. 기타와 잔잔한 박자'],['4번 밤거리','살짝 신나는 옛 도시 노래 느낌. 베이스가 통통 튀어요']],
+const L=[['가. 기타','4-1','기타가 가락을 연주해요. 제일 따뜻하고 담담해요'],['나. 피아노','4-2','피아노가 가락을, 기타가 반주를 맡아요. 제일 잔잔해요'],['다. 클라리넷','4-3','부드러운 관악기가 가락을 맡아요. 조금 쓸쓸해요'],['비교용: 아까 4번','4','고치기 전 노래예요']],
 P='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l14 8-14 8z"/></svg>',S='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',A=[];
-L.forEach((q,i)=>{const li=document.createElement('li'),b=document.createElement('button'),d=document.createElement('div'),h=document.createElement('h2'),p=document.createElement('p'),g=document.createElement('progress'),a=new Audio((i+1)+'.mp3');
-h.textContent=q[0];p.textContent=q[1];d.append(h,p);g.max=1;g.value=0;g.setAttribute('aria-label',q[0]+' 진행');a.loop=true;a.preload='none';
+L.forEach((q,i)=>{const li=document.createElement('li'),b=document.createElement('button'),d=document.createElement('div'),h=document.createElement('h2'),p=document.createElement('p'),g=document.createElement('progress'),a=new Audio(q[1]+'.mp3');
+h.textContent=q[0];p.textContent=q[2];d.append(h,p);g.max=1;g.value=0;g.setAttribute('aria-label',q[0]+' 진행');a.loop=true;a.preload='none';
 const draw=()=>{const on=!a.paused;li.classList.toggle('on',on);b.innerHTML=on?S:P;b.setAttribute('aria-label',q[0]+(on?' 멈추기':' 듣기'))};
 b.onclick=()=>{if(a.paused){A.forEach(x=>x!==a&&x.pause());a.play()}else a.pause()};a.onplay=a.onpause=draw;a.ontimeupdate=()=>g.value=a.currentTime/(a.duration||1);draw();A.push(a);li.append(b,d,g);document.getElementById('l').append(li)})
 </script></body></html>
