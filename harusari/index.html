@@ -823,7 +823,7 @@ const MV={
  spc:{d:70,a:6,b:60,r:185,dm:7,kx:4,ky:7,p:['spin','spin'],both:1,multi:10,hv:1,w:'촤',sp:1},
  ride:{d:92,a:2,b:88,r:84,dm:12,kx:11,ky:8,p:['ride','ride'],both:1,multi:22,hv:1,w:'빵',sp:1},
  dash2:{d:44,a:4,b:32,r:90,dm:6,kx:7,ky:4,p:['bag0','bag1'],fw:10,multi:8,hv:1,arc:1,w:'빡'},
- grab:{d:36,a:99,b:99,r:0,dm:0,p:['up0','hold'],sp:1},
+ grab:{d:80,a:99,b:99,r:0,dm:0,p:['up0','hold'],sp:1},
  j5:{d:28,a:99,b:99,r:0,dm:0,p:['throw0','throw1']},
  rocket:{d:90,a:3,b:26,r:94,dm:8,kx:2,ky:12,p:['up0','up1'],fw:3,arc:2,hv:1,multi:8,zr:50,w:'퍽'},
  tornado:{d:90,a:3,b:36,r:98,dm:5,kx:6,ky:8,p:['kick0','kick1'],both:1,fw:6,hv:1,multi:8,w:'빡'},
@@ -911,14 +911,14 @@ function common(e){e.t++;if(e.inv>0)e.inv--;if(e.flash>0)e.flash--;
  else if(e.state==='down'){if(e.t>(e.ai?34:20)){e.state='idle';e.t=0;e.inv=e.ai?12:50;if(e.broke){e.broke=0;e.cd=20}}}
  e.land=false}
 /* 잡아 던지기: 악당 옆에서 아래 + 주먹. 그냥 두면 화면 쪽, 좌우를 누르면 옆으로 */
-function canGrab(h,mx,mz){if(mz<.6||Math.abs(mx)>.5||h.y>0||h.held||S.t<(h.gbT||0)||buf.atk===undefined||S.t-buf.atk>9)return null;
- const q=S.ents.filter(e=>e.ai&&!BOSS[e.kind]&&e.hp>0&&!e.enter&&e.y<12&&['idle','walk','hurt','wind','atk'].includes(e.state)&&Math.abs(e.x-h.x)<82&&Math.abs(e.z-h.z)<36&&!(e.sh&&e.face===-Math.sign(e.x-h.x||1))).sort((a,b)=>Math.abs(a.x-h.x)-Math.abs(b.x-h.x))[0];
+function canGrab(h,mx,mz){if(mz<.6||Math.abs(mx)>.66||h.y>0||h.held||S.t<(h.gbT||0)||buf.atk===undefined||S.t-buf.atk>9)return null;
+ const q=S.ents.filter(e=>e.ai&&!BOSS[e.kind]&&e.hp>0&&!e.enter&&e.y<12&&['idle','walk','hurt','wind','atk'].includes(e.state)&&Math.abs(e.x-h.x)<98&&e.z-h.z<36&&h.z-e.z<66&&!(e.sh&&e.face===-Math.sign(e.x-h.x||1))).sort((a,b)=>Math.abs(a.x-h.x)-Math.abs(b.x-h.x))[0];
  if(q&&q.kind==='brute'&&q.hp>q.max*.5){if(S.t>(h.hvT||0)){h.hvT=S.t+200;word('무겁다!',h.x,h.z,190,false)}return null}return q}
-function grab(h,e){want('atk');h.face=Math.sign(e.x-h.x)||h.face;go(h,'grab');h.vx=h.vz=0;h.run=false;h.gbT=S.t+100;h.inv=Math.max(h.inv,54);h.grab=e;e.state='grab';e.t=0;e.gx=e.x;e.gz=e.z;e.vx=e.vz=e.vy=0;snd.pick();whoosh(.24,300,1300,.2);if(!spotAt(h))word('잡았다!',h.x,h.z,250,false);learn('grab')}
+function grab(h,e){want('atk');h.face=Math.sign(e.x-h.x)||h.face;go(h,'grab');h.vx=h.vz=0;h.run=false;h.gbT=S.t+100;h.inv=Math.max(h.inv,92);h.grab=e;h.gup=false;h.gat=S.t;buf.u=buf.jump=-99;e.state='grab';e.t=0;e.gx=e.x;e.gz=e.z;e.vx=e.vz=e.vy=0;snd.pick();whoosh(.24,300,1300,.2);if(!spotAt(h))word('잡았다!',h.x,h.z,250,false);learn('grab')}
 function grabStep(h,mx,mz){const e=h.grab;h.vx=h.vz=0;if(!e)return;if(e.state!=='grab'){h.grab=null;return}
- const k=Math.min(1,h.t/10);e.x=lerp(e.gx,h.x,k);e.z=lerp(e.gz,h.z+1,k);e.y=Math.sin(k*1.571)*152;e.vy=0;const sp=h.t>=12?spotAt(h):null,up=sp&&mz<-.6&&Math.abs(mx)<.5;if(!up&&h.t<(sp&&Math.abs(mx)<.5?32:20))return;h.t=24;cmdAt=cmd2At=downAt=-99;
+ const k=Math.min(1,h.t/10);e.x=lerp(e.gx,h.x,k);e.z=lerp(e.gz,h.z+1,k);e.y=Math.sin(k*1.571)*152;e.vy=0;if(mz<-.3&&-mz>=Math.abs(mx)*.8||buf.u>=h.gat||buf.jump>=h.gat)h.gup=true;const sp=spotAt(h),side=Math.abs(mx)>.5&&Math.abs(mx)>Math.abs(mz),up=sp&&h.gup;if(h.t<10||!up&&h.t<20||!up&&sp&&!side&&h.t<64&&!want('atk'))return;h.t=68;buf.u=buf.jump=-99;cmdAt=cmd2At=downAt=-99;
  if(up){h.grab=null;h.face=Math.sign(sp.x-h.x)||h.face;toSpot(e,sp);return}
- h.grab=null;snd.swing();if(Math.abs(mx)>.5||S.t<(S.glT||0)){const d=Math.abs(mx)>.5?Math.sign(mx):h.face;h.face=d;e.state='idle';hurt(e,10*h.dmg,d,15,4,{hv:1});e.thr=new Set([e]);e.bounced=false;whoosh(.3,500,2000,.3);return}
+ h.grab=null;snd.swing();if(side||S.t<(S.glT||0)){const d=side?Math.sign(mx):h.face;h.face=d;e.state='idle';hurt(e,10*h.dmg,d,15,4,{hv:1});e.thr=new Set([e]);e.bounced=false;whoosh(.3,500,2000,.3);return}
  S.glT=S.t+150;launch(e,26*h.dmg)}
 /* 배경에 던져 넣기: 잡은 채로 위. 맵마다 다른 장면 */
 const EV=(a,d,n)=>Array.from({length:n},(_,i)=>a+i*d);
@@ -926,8 +926,8 @@ const SPOT={platform:[{k:'door',x:EV(171,390,4),y:300,w:232,h:198,n:'문이 닫�
  rooftop:[{k:'fan',x:[185,1255],y:234,w:150,h:108,n:'빙글빙글!'}],lift:[{k:'rail',x:[430,780,1130],y:200,w:200,h:90,n:'먼저 내림!'}],alley:[{k:'glass',x:EV(104,310,5),y:238,w:104,h:122,n:'와장창!'}],market:[{k:'spill',x:EV(163,308,5),y:232,w:250,h:80,n:'우당탕!',c:[YEL,'#e86a3a','#cfe3d8',RED]}],
  parking:[{k:'car',x:[177,467,1047,1337],y:196,w:210,h:100,n:'삐용삐용!'}],grill:[{k:'fire',x:EV(200,390,4),y:232,w:200,h:70,n:'지글지글!'}],karaoke:[{k:'tv',x:[780],y:150,w:520,h:174,n:'앙코르!'}],store:[{k:'spill',x:[160,460,760],y:210,w:260,h:190,n:'와르르!',c:[RED,YEL,'#37c2b1','#5b7fa6']},{k:'glass',x:[1065],y:198,w:250,h:190,n:'와장창!',c:['#2d7a52',RED,'#e88a3a']}],
  stock:[{k:'spill',x:EV(190,390,4),y:180,w:330,h:200,n:'와르르!',c:['#d2a064','#c08a4e','#e0b67e']}],cloud:[{k:'bed',x:[287,927],y:226,w:210,h:90,n:'쿨쿨…'}],roof:[{k:'glass',x:[212,468],y:222,w:240,h:136,n:'와장창!',c:[RED,YEL,'#37c2b1']},{k:'glass',x:[1300],y:206,w:230,h:140,n:'와장창!'}]};
-function spotAt(h){let b=null,d=250;for(const q of SPOT[PN.bg]||[])for(const x of q.x){const a=Math.abs(x-h.x);if(a<d&&!(S.spT[x]>S.t)){d=a;b={q,x}}}return b}
-function toSpot(e,b){S.spT[b.x]=S.t+360;e.state='glass';e.thr=null;S.say=S.say.filter(q=>q.e!==e);S.scn.push({e,q:b.q,x:b.x,t:0,x0:e.x,y0:e.z-e.y,seed:Math.random()*999|0});whoosh(.28,300,2200,.36)}
+function spotAt(h){let b=null,d=520;for(const q of SPOT[PN.bg]||[])for(const x of q.x){const a=Math.abs(x-h.x);if(a<d&&!(S.spT[x]>S.t)){d=a;b={q,x}}}return b}
+function toSpot(e,b){S.spT[b.x]=S.t+200;e.state='glass';e.thr=null;S.say=S.say.filter(q=>q.e!==e);S.scn.push({e,q:b.q,x:b.x,t:0,x0:e.x,y0:e.z-e.y,seed:Math.random()*999|0});whoosh(.28,300,2200,.36)}
 function bits(x,y,n,C,k='chip'){for(let i=0;i<n;i++)S.fx.push({k,x:x+rnd(-50,50),y:y+rnd(-40,30),vx:rnd(-7,7),vy:rnd(-10,-2),t0:0,d:k==='chip'?44:70,s:rnd(10,24),r:rnd(0,6),c:C[i%C.length]})}
 function scnStep(){for(const a of S.scn){const{q,e,x}=a;a.t++;if(a.t===15){e.hp-=(e.kind==='brute'?60:999)*hero.dmg;S.combo++;S.comboT=110;S.sp=Math.min(100,S.sp+14);S.shake=Math.max(S.shake,10);snd.wall();star(x,q.y-(q.k==='door'?100:0),80);word(q.n,clamp(x,170,PN.w-170),q.k==='door'?190:q.y,q.k==='tv'?-60:96,true);
    if(q.k==='glass'){snd.glass();S.holes.push({x,y:q.y,w:Math.min(q.w,130),h:Math.min(q.h,120),seed:a.seed});bits(x,q.y,16,['#dff3f5',WHITE,...(q.c||[])])}
