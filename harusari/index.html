@@ -1332,6 +1332,9 @@ let tArt=null,tKey='';
 let tTouch=null;function title(g){const pt=H>W,w=pt?900:1600,h=pt?1600:900,k=W+'x'+H+'x'+DPR;
  if(tKey!==k){tKey=k;tArt=document.createElement('canvas');tArt.width=W*DPR;tArt.height=H*DPR;const q=tArt.getContext('2d');q.scale(DPR,DPR);titleArt(q,W,H,pt);const u=Math.min(W/w,H/h);placeMode(pt,u,(W-w*u)/2,(H-h*u)/2)}
  if(tTouch!==isTouch()){tTouch=isTouch();showNite()}g.drawImage(tArt,0,0,W,H)}
+// 웹: 브라우저가 저장해 둔 예전 화면이면 첫 화면에서 한 번 새로 불러온다
+function newVer(){if(window.APP||!/^http/.test(location.protocol))return;fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>{const m=r.ok&&r.headers.get('last-modified');if(!m||new Date(m)-new Date(document.lastModified)<2000)return;let q='';try{q=sessionStorage.getItem('newVer');sessionStorage.setItem('newVer',m)}catch(e){return}if(q!==m&&S.mode==='title')location.reload()}).catch(()=>{})}
+newVer();addEventListener('pageshow',e=>{if(e.persisted)newVer()});
 const keyT=k=>!isTouch()?k:k.replace('Z',swOn()?'톡':'공격').replace('X',swOn()?'옆으로 밀기':'차기');
 function pauseList(){const a=SKILL.filter(k=>has(k.id)).map(k=>k.n+(k.k==='자동'?'':' ('+keyT(k.k)+')')),t=TRAIT.filter(k=>tr(k.id)).map(k=>k.n+' '+tr(k.id)),o=[];for(let i=0;i<a.length;i+=3)o.push((i?'':'기술: ')+a.slice(i,i+3).join(', '));for(let i=0;i<t.length;i+=4)o.push((i?'':'특기: ')+t.slice(i,i+4).join(', '));return o}
 function curtain(g,a){g.fillStyle=`rgba(23,20,28,${a})`;g.fillRect(0,0,W,H)}
