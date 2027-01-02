@@ -817,7 +817,7 @@ const MV={
  slam:{d:50,a:4,b:9,r:108,dm:15,kx:9,ky:6,p:['slam1','slam1'],hv:1,ring:1},
  rush:{d:44,a:2,b:32,r:72,dm:12,kx:9,ky:6,p:['charge','charge'],fw:11,hv:1},
  b1:{d:16,a:3,b:7,r:84,dm:6,kx:3,ky:0,p:['punch','punch'],fw:5,nx:'b2'},b2:{d:18,a:4,b:8,r:88,dm:6,kx:3,ky:0,p:['kick0','kick1'],fw:4,nx:'b3'},b3:{d:40,a:6,b:11,r:96,dm:10,kx:11,ky:6,p:['up0','up1'],fw:4,hv:1,arc:2}};
-function go(e,mv){e.state='atk';e.mv=MV[mv];e.mn=mv;e.t=0;e.hitset=new Map();if(e.kind==='hero'){if(!playSkill(mv))snd.swing();}else if(mv!=='rush')snd.swing()}
+function go(e,mv){if(!MV[mv]){window.BAD=(window.BAD||0)+1;e.state='idle';return}e.state='atk';e.mv=MV[mv];e.mn=mv;e.t=0;e.hitset=new Map();if(e.kind==='hero'){if(!playSkill(mv))snd.swing();}else if(mv!=='rush')snd.swing()}
 const PAY={guard:16,blob:10,mini:5,mail:14,bomb:10,crowd:50,card:80,thug:12,pole:14,brute:30,meet:60,star:70,guest:75,party:75,boss:130};
 function pay(n,e,why=''){if(S.endless)return;if(n>0&&S.it.card>0)n*=2;S.won=Math.max(0,S.won+n);S.payT=20;S.fx.push({k:'pay',t:why+(n>0?'+':'-')+won(Math.abs(n)),x:e.x,y:e.z-e.y-60,t0:0,d:60,c:n>0?YEL:'#ff8a7a'})}
 const foes=()=>S.ents.filter(e=>e.ai&&e.state!=='dead'&&e.state!=='glass');
@@ -1002,7 +1002,7 @@ function cloneStep(c){c.t++;c.inv=99;if(--c.life<=0||S.clear){c.state='dead';c.g
  if(Math.abs(dx)<74&&Math.abs(dz)<24){go(c,'j1');return}c.state='walk';c.vx=Math.abs(dx)>60?c.face*(c.run?6:4):0;c.vz=clamp(dz*.2,-3,3)}
 /* 주먹만 눌러도 주먹 주먹 발 발 가방 어퍼, 발 단추와 섞어도 이어진다 */
 const CH={atk:['j1','j2','x2','x3','j3','j4'],kick:['x1','x2','x3','kick']};
-function chain(h,a,mx,cont){if(!cont)h.ci={atk:-1,kick:-1};if(a==='kick')kf(h,mx);else if(mx)h.face=Math.sign(mx);go(h,CH[a][++h.ci[a]])}
+function chain(h,a,mx,cont){if(!cont||!CH[a][h.ci[a]+1])h.ci={atk:-1,kick:-1};h.lastC=-99;if(a==='kick')kf(h,mx);else if(mx)h.face=Math.sign(mx);go(h,CH[a][++h.ci[a]])}
 function kf(h,mx){const d=kd||mx;if(d)h.face=Math.sign(d);kd=0}
 function heroStep(h){
  if(h.clone){cloneStep(h);return}
