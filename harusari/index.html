@@ -77,10 +77,12 @@ body.sw #hint{display:block;pointer-events:none}
 #hint [data-h=jump]{bottom:calc(119px + env(safe-area-inset-bottom))}#hint [data-h=atk]{bottom:calc(85px + env(safe-area-inset-bottom));background:var(--red);color:#fff}#hint [data-h=kick]{bottom:calc(51px + env(safe-area-inset-bottom))}#hint [data-h=dodge]{bottom:calc(17px + env(safe-area-inset-bottom))}
 body.low #hint span{font-size:13px;padding:3px 8px}body.low #hint [data-h=jump]{bottom:95px}body.low #hint [data-h=atk]{bottom:69px}body.low #hint [data-h=kick]{bottom:43px}
 #kko{display:none;position:fixed;left:0;right:0;margin:0 auto;top:calc(10px + env(safe-area-inset-top));z-index:5;width:max-content;max-width:min(92vw,300px);padding:10px 16px;border:4px solid var(--ink);background:#fffaf0;color:var(--ink);font:400 17px/1.3 'Black Han Sans',sans-serif;word-break:keep-all;cursor:pointer;transition:background .15s}
-#nite{display:none;position:fixed;left:0;right:0;margin:0 auto;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;width:max-content;padding:10px 18px;border:4px solid var(--ink);background:#22202a;color:var(--yel);font:400 19px/1.25 'Black Han Sans',sans-serif;word-break:keep-all;cursor:pointer;transition:background .15s}
-#nite:hover{background:#3b3847}body.open7.title:not(.make) #nite{display:block}
+#mode{display:none;position:fixed;z-index:5;gap:10px}body.title:not(.make) #mode{display:flex}
+#mode button{flex:1 1 0;min-width:0;padding:2px 6px;border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font:400 calc(var(--mh,70px)*.42)/1.1 'Black Han Sans',sans-serif;white-space:nowrap;overflow:hidden;cursor:pointer;transition:background .15s,transform .15s}#mode small{display:block;font-size:.5em;margin-top:.16em}
+#story{background:var(--red);color:#fff}#story:hover{background:#ee4a3c}#nite{background:#22202a;color:var(--yel)}#nite:hover{background:#3b3847}#mode button:hover{transform:translateY(-2px)}#mode button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}#mode button:focus-visible,#fresh:focus-visible{outline:4px solid #2c6fb5}
+#fresh{display:none;position:fixed;z-index:5;left:calc(10px + env(safe-area-inset-left));top:calc(58px + env(safe-area-inset-top));padding:9px 14px;border:3px solid var(--ink);background:#fffaf0;color:var(--ink);font:400 16px/1.2 'Black Han Sans',sans-serif;cursor:pointer;transition:background .15s}#fresh:hover{background:#fff}body.saved.title:not(.make) #fresh{display:block}@media(orientation:portrait){#fresh{left:auto;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top))}body.kakao #fresh{top:calc(70px + env(safe-area-inset-top))}}
 #kko:hover{background:#fff}body.kakao.title:not(.make) #kko{display:block}
-@media(orientation:landscape){#kko{left:auto;right:10px;margin:0;top:10px;max-width:140px;font-size:15px;padding:8px 10px}#nite{left:auto;right:10px;margin:0;bottom:10px;max-width:170px;font-size:16px}}
+@media(orientation:landscape){#kko{left:auto;right:10px;margin:0;top:10px;max-width:140px;font-size:15px;padding:8px 10px}}
 #rule{display:none;position:fixed;inset:0;z-index:9;overflow-y:auto;touch-action:pan-y;background:rgba(23,20,28,.82);padding:12px;color:var(--ink);font-family:'Gothic A1','Malgun Gothic',sans-serif}
 body.rule #rule{display:flex}
 #rule>div{margin:auto;width:min(620px,100%);background:var(--paper);border:6px solid var(--ink);padding:16px 20px 18px}
@@ -106,7 +108,7 @@ body.rule #rule{display:flex}
 <button id="setBtn">환경설정</button>
 <div id="set" role="dialog" aria-modal="true" aria-labelledby="setT"><div><h1 id="setT">환경설정</h1><fieldset><legend>게임 노래</legend><div class="seg" data-v="vm"></div></fieldset><fieldset><legend>게임 효과음</legend><div class="seg" data-v="vs"></div></fieldset><fieldset><legend>기술·넘어지는 소리</legend><div class="seg" data-v="vc"></div></fieldset><button id="ctl"></button><button id="ruleBtn">안전수칙 보기</button><button id="setOk">닫기</button><small>악기 소리: FluidR3 GM (CC BY 3.0)</small></div></div>
 <div id="rule" role="dialog" aria-modal="true" aria-labelledby="ruleT"><div><h1 id="ruleT">출근 전 안전수칙</h1><ol><li>이 게임의 싸움은 만화입니다. 현실의 부장님께는 쓰지 마세요.</li><li>번쩍이는 장면이 있습니다. 눈이 불편하면 바로 쉬세요.</li><li>한 시간 일했으면 10분은 쉬세요.</li></ol><button id="ruleOk">확인했습니다</button></div></div>
-<button id="nite">끝없는 야근</button>
+<div id="mode"><button id="story"></button><button id="nite"></button></div><button id="fresh"></button>
 <button id="kko">카카오톡 창이라 화면이 좁아요. 눌러서 넓게 열기</button>
 <div id="make"><form autocomplete="off"><h1>오늘 출근할 사람</h1><canvas id="pv" aria-label="내 캐릭터 미리 보기"></canvas><div>
 <label class="lb" for="nm">이름</label><input id="nm" maxlength="6" placeholder="강하루" enterkeyhint="done">
@@ -695,7 +697,7 @@ const held={},buf={},KEY={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp
 const tap={l:-99,r:-99,u:0,d:0};let sDir='',downAt=-99,cmdAt=-99,sideAt=-99,side='',cmd2At=-99;const dirTap=a=>{if(a==='l'||a==='r'){if(side!==a&&S.blink-sideAt<=24)cmd2At=S.blink;side=a;sideAt=S.blink}else if(a==='d')downAt=S.blink;else{if(S.blink-downAt<=24)cmdAt=S.blink;downAt=-99}},cmdIn=()=>S.blink-cmdAt<=22,cmd2In=()=>S.blink-cmd2At<=22;let ax=0,ay=0,stickRun=false;
 function press(a){audio();
  if(S.mode==='shop'||S.mode==='level'){shopKey(a);return}
- if(S.mode!=='act'){if(S.mode==='title'&&a==='dodge'&&nightOpen()){startNight();return}if(S.mode==='title'&&a==='kick'&&+store.get('page')>0){startGame(+store.get('page'));return}if(['atk','jump','ok','kick'].includes(a))advance();return}
+ if(S.mode!=='act'){if(S.mode==='title'){if(a==='dodge')startNight();else if(a==='kick')openMake();else if(['atk','jump','ok'].includes(a))goStory();return}if(['atk','jump','ok','kick'].includes(a))advance();return}
  if(S.pause){if(a==='ok')S.pause=false;return}
  if((a==='l'||a==='r')){if(S.t-tap[a]<16&&hero)hero.run=true;tap[a]=S.t}if('udlr'.includes(a))dirTap(a);buf[a]=S.t}
 addEventListener('keydown',e=>{if(S.mode==='make'){document.body.classList.remove('touch');return}const a=KEY[e.code];if(a||e.code==='Escape'||e.code==='KeyP')e.preventDefault();if(e.repeat)return;document.body.classList.remove('touch');
@@ -707,7 +709,7 @@ addEventListener('keyup',e=>{const a=KEY[e.code];if(a)held[a]=false});
 addEventListener('blur',()=>{for(const k in held)held[k]=false;if(S.mode==='act'&&!TEST)S.pause=true});
 cv.addEventListener('pointerdown',e=>{audio();if(e.pointerType==='touch')document.body.classList.add('touch');
  if(S.mode==='act'){const u=clamp(Math.min(W/900,H/520),.62,1.25);if(S.pause)S.pause=false;else if(canFull&&isTouch()&&e.clientX>W-104*u&&e.clientX<W-54*u&&e.clientY<60)flipFull();else if(e.clientX>=W-60&&e.clientY<60)S.pause=true;return}
- if(S.mode==='title'&&+store.get('page')>0&&e.clientY>(S.contY||H*.9)){startGame(+store.get('page'));return}advance()});
+ if(S.mode!=='title')advance()});
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 const sk=document.getElementById('stick'),nub=document.getElementById('nub'),base=document.getElementById('base');let sid=null;
 const swOn=()=>document.body.classList.contains('sw');let kd=0;
@@ -785,7 +787,7 @@ function putBoxes(){if(!PN.box.length)return;const n=PN.boss?1:!S.noBox&&Math.ra
 function beginAct(){S.mode='act';const h=hero;S.ents=[h];h.x=150;h.z=PN.h-90;h.y=0;h.vx=h.vy=h.vz=0;h.face=1;h.hp=S.hp;h.dmg=(1+(S.lv-1)*.03)*(1+tr('pow')*.12+rk('pow'));h.sp=3.5*(1+tr('spd')*.08+rk('spd'));h.sp0=h.sp;h.dm0=h.dmg;S.itN=S.itC=0;S.lanes=[];S.foam=[];S.ev=0;S.jolt=0;h.state='idle';h.inv=60;S.lets=[];S.shots=[];S.waves=[];S.drops=[];S.hint=PN.hint?420:0;S.wave=0;S.clear=false;S.combo=0;S.say=[];bgmOn=true;
  S.gl=null;h.grab=null;S.scn=[];S.holes=[];S.smk=[];S.spT={};S.wx0=S.t;putBoxes();putProps();spawn();
  const e=S.ents.find(q=>q.ai);say(e,PN.say[0],110);say(h,PN.say[1],110,95);
- if(!S.page&&S.pi===2)S.tip=1560;snd.bounce();S.shake=5}
+ if(!S.page&&S.pi===2||S.endless&&S.floor===1&&known.size<4)S.tip=1560;snd.bounce();S.shake=5}
 function spawn(){const w=PN.waves[S.wave++];w.forEach((k,i)=>{const right=S.wave===1||i%2===0;const e=ent(k,right?PN.w+40+i*50:-40-i*50,rnd(345,PN.h-40));e.face=right?-1:1;e.enter=true;if(PN.bg==='lift'){e.enter=false;e.x=clamp(hero.x+(i%2?-1:1)*rnd(220,480),120,PN.w-120);e.y=430+i*90;e.state='air';e.bounced=true}S.ents.push(e)})}
 function say(e,t,d,delay=0){S.say=S.say.filter(q=>q.e!==e);if(e)S.say.push({e,t,d,delay})}
 function advance(){
@@ -797,7 +799,7 @@ function advance(){
  if(S.inT<8)return;S.inT=0;
  if(S.bi<PN.b.length-1){S.bi++;snd.pop();return}
  S.bi=PN.b.length;PN.done=true;next()}
-const nightOpen=()=>store.get('clear')==='1'||+store.get('best')>0;
+const goStory=()=>{const q=+store.get('page');q>0?startGame(q):openMake()};
 function startNight(){document.body.classList.remove('title','shop');if(isTouch()&&!TEST)goFull();Object.assign(S,{it:{},endless:true,floor:0,page:7,won:0,play:0,ko:0,sp:0,sk:{},lv:1,xp:0,tr:{},pick:0,shT:0,free:0,last:null,bag:[]});S.hp=mhp();nextFloor()}
 function nextFloor(){S.floor++;const all=[];PAGES.slice(0,7).forEach((P,a)=>P.panels.forEach(q=>{if(q.t==='act')all.push([a,q])}));const boss=S.floor%5===0;
  if(boss&&!S.bag.length)S.bag=all.filter(q=>q[1].boss).sort(()=>Math.random()-.5);const[a,q]=boss?S.bag.pop():pick(all.filter(v=>!v[1].boss&&v[1]!==S.last));S.last=q;S.theme=a;
@@ -808,8 +810,11 @@ function openFree(){S.free=0;const a=SKILL.filter(k=>!has(k.id)).sort(()=>Math.r
  for(const k of a){const b=card({...k,d:k.d+(k.k==='자동'||isTouch()?'':' ('+k.k+')')},'공짜');b.onclick=()=>{if(S.mode!=='level'||performance.now()-S.shopT<350)return;S.sk[k.id]=1;snd.eat();document.body.classList.remove('shop');S.mode='act';for(const q in held)held[q]=false};cardsEl.append(b)}
  cardsEl.children[0].focus({preventScroll:true});shopEl.scrollTop=0}
 const niteEl=document.getElementById('nite');function toTitle(){cache.clear();S.endless=false;S.page=0;S.mode='title';document.body.classList.remove('act');document.body.classList.add('title');showNite()}
-function showNite(){document.body.classList.toggle('open7',nightOpen());const b=+store.get('night')||0;niteEl.textContent='끝없는 야근'+(b?' · 최고 '+b+'층':'')+(isTouch()?'':' (C)')}
-if(/[?&]night=1/.test(location.search))store.set('clear','1');showNite();niteEl.onclick=()=>{audio();if(S.mode==='title')startNight()};
+const modeEl=document.getElementById('mode'),storyEl=document.getElementById('story'),freshEl=document.getElementById('fresh');
+function two(el,t,u){el.textContent=t;const q=document.createElement('small');q.textContent=u;el.append(q)}
+function showNite(){const sv=+store.get('page'),b=+store.get('night')||0,K=k=>isTouch()?'':' ('+k+')';document.body.classList.toggle('saved',sv>0);two(storyEl,sv>0?'이어 하기':'이야기',(sv>0?sv+1+'쪽부터':'일요일에서 월요일까지')+K('Z'));two(niteEl,'끝없는 야근',(b?'최고 '+b+'층':'몇 층까지 버틸까?')+K('C'));freshEl.textContent='처음부터'+K('X')}
+showNite();niteEl.onclick=()=>{audio();if(S.mode==='title')startNight()};storyEl.onclick=()=>{audio();if(S.mode==='title')goStory()};freshEl.onclick=()=>{audio();if(S.mode==='title')openMake()};
+function placeMode(pt,u,ox,oy){const y=oy+(pt?1400:742)*u,mh=clamp(H-y-14,40,pt?100:104),w=pt?Math.min(W-24,820*u):Math.min(760*u+60,W*.56),x=pt?(W-w)/2:Math.min(ox+1144*u-w/2,W-w-14),q=modeEl.style;q.left=x+'px';q.width=w+'px';q.top=Math.min(y,H-mh-10)+'px';q.height=mh+'px';q.setProperty('--mh',Math.min(mh-5,w*.2)+'px')}
 function next(){if(S.endless){nextFloor();return}const ps=PAGES[S.page].panels;
  if(S.pi+1<ps.length)enter(S.pi+1);
  else if(S.page<LASTP)openShop();
@@ -1324,12 +1329,9 @@ function titleArt(g,W,H,pt,full=1){const w=pt?900:1600,h=pt?1600:900,u=Math.min(
  g.save();g.translate(-tw-6,sz*.13);orb(g,0,0,sz*.15,sz*.115,'#9a95a8',6);orb(g,-sz*.1,-sz*.1,sz*.055,sz*.055,'#f3a3a8',5);orb(g,-sz*.06,-sz*.02,sz*.018,sz*.018,INK,0);orb(g,-sz*.155,sz*.02,sz*.02,sz*.018,'#f3a3a8',4);g.restore();label(g,'쥐꼬리 월급쟁이',0,0,sz*.315,INK,WHITE,.26);g.restore();
  g.save();g.translate(cx+10,B+sz*1.28);g.rotate(-.05);const q=sz*1.02,r=sz*.18;poly(g,[[-q,-r],[q,-r],[q-16,r],[-q-16,r]],INK,0);label(g,'직장인?',-sz*.48,2,sz*.26,YEL,null);label(g,'알바생?',sz*.48,2,sz*.26,WHITE,null);g.restore();g.restore()}
 let tArt=null,tKey='';
-function title(g){const pt=H>W,w=pt?900:1600,h=pt?1600:900,k=W+'x'+H+'x'+DPR,tc=isTouch(),sv=+store.get('page'),night=document.body.classList.contains('open7');
- if(tKey!==k){tKey=k;tArt=document.createElement('canvas');tArt.width=W*DPR;tArt.height=H*DPR;const q=tArt.getContext('2d');q.scale(DPR,DPR);titleArt(q,W,H,pt)}
- g.drawImage(tArt,0,0,W,H);const u=Math.min(W/w,H/h),oy=(H-h*u)/2;S.contY=oy+(pt?1467:826)*u;
- g.save();g.translate((W-w*u)/2,oy);g.scale(u,u);const x=pt?w/2:w*.715;
- if(S.blink%60<42)label(g,tc?'화면을 누르면 시작':'Z 또는 스페이스로 시작',x,pt?1428:sv>0?786:806,pt?56:50,WHITE,INK,.28);
- if(sv>0)label(g,(tc?'여기를 누르면 ':'X를 누르면 ')+(sv+1)+'쪽부터 이어 하기',pt?x:night?w*.64:x,pt?1502:858,pt?42:36,YEL,INK,.28);g.restore()}
+let tTouch=null;function title(g){const pt=H>W,w=pt?900:1600,h=pt?1600:900,k=W+'x'+H+'x'+DPR;
+ if(tKey!==k){tKey=k;tArt=document.createElement('canvas');tArt.width=W*DPR;tArt.height=H*DPR;const q=tArt.getContext('2d');q.scale(DPR,DPR);titleArt(q,W,H,pt);const u=Math.min(W/w,H/h);placeMode(pt,u,(W-w*u)/2,(H-h*u)/2)}
+ if(tTouch!==isTouch()){tTouch=isTouch();showNite()}g.drawImage(tArt,0,0,W,H)}
 const keyT=k=>!isTouch()?k:k.replace('Z',swOn()?'톡':'공격').replace('X',swOn()?'옆으로 밀기':'차기');
 function pauseList(){const a=SKILL.filter(k=>has(k.id)).map(k=>k.n+(k.k==='자동'?'':' ('+keyT(k.k)+')')),t=TRAIT.filter(k=>tr(k.id)).map(k=>k.n+' '+tr(k.id)),o=[];for(let i=0;i<a.length;i+=3)o.push((i?'':'기술: ')+a.slice(i,i+3).join(', '));for(let i=0;i<t.length;i+=4)o.push((i?'':'특기: ')+t.slice(i,i+4).join(', '));return o}
 function curtain(g,a){g.fillStyle=`rgba(23,20,28,${a})`;g.fillRect(0,0,W,H)}
@@ -1349,7 +1351,7 @@ function render(){const g=X;g.setTransform(DPR,0,0,DPR,0,0);
  if(S.mode==='act'&&S.pause){curtain(g,.72);sfxText(g,'잠깐!',W/2,H*.3,84*u,-.05);(isTouch()?swOn()?['왼쪽 끌기: 이동 · 멀리 끌면 달리기','오른쪽 톡톡톡: 주먹과 발 연속 · 옆으로 밀기: 차기','위로 밀기: 점프 · 아래로 밀기: 구르기','좌우로 문지르기: 연속 차기 · 떨어진 글자 옆에서 톡: 줍기, 던지기','왼쪽 아래, 위 끌고 톡: 초고속 승진 · 좌, 우 끌고 톡: 돌개차기','악당 옆에서 왼쪽을 아래로 끌고 톡: 잡아 던지기 (좌우: 옆으로, 위: 배경 속으로)','화면을 누르면 계속하기']:['스틱 이동 · 멀리 밀면 달리기','공격 연속: 주먹과 발이 이어짐 · 차기와 섞어도 됨','떨어진 글자 옆에서 공격: 줍기, 다시 공격: 던지기','스틱 아래, 위 그리고 공격: 초고속 승진','스틱 좌, 우 그리고 공격: 퇴근 돌개차기','악당 옆에서 스틱 아래 그리고 공격: 잡아 던지기 (좌우: 옆으로, 위: 배경 속으로)','화면을 누르면 계속하기']:['방향키 이동 · 두 번 누르면 달리기','Z 연속: 주먹과 발이 이어짐 (6연속) · X 연속 차기 · C 구르기','스페이스 점프 · V 필살기','아래, 위, Z: 초고속 승진 · 좌, 우, Z: 퇴근 돌개차기','떨어진 글자 옆에서 Z: 줍기, 다시 Z: 던지기','악당 옆에서 아래 + Z: 잡아서 화면으로 던지기 (좌우: 옆으로, 위: 배경 속으로)','엔터 계속하기 · O 환경설정 · M 소리 켜고 끄기']).concat(pauseList()).forEach((t,i)=>label(g,t,W/2,H*.4+i*29*u,18*u,i>6?YEL:WHITE,null))}
  if(S.mode==='dead'){curtain(g,Math.min(.75,S.deadT/50));if(S.deadT>24&&S.endless){sfxText(g,S.floor+'층에서 기절',W/2,H*.34,80*u,-.05,RED);label(g,S.newNight?'최고 기록!':'최고 기록 '+store.get('night')+'층',W/2,H*.52,32*u,YEL,null);label(g,`쓰러뜨린 상대 ${S.ko}명 · 레벨 ${S.lv}`,W/2,H*.6,25*u,WHITE,null);if(S.deadT>70)label(g,isTouch()?'누르면 첫 화면으로':'Z를 누르면 첫 화면으로',W/2,H*.72,25*u,YEL,INK,.25)}
  else if(S.deadT>24){sfxText(g,'털썩…',W/2,H*.4,96*u,-.06,RED);if(S.deadT>40)label(g,document.body.classList.contains('touch')?'누르면 이 칸을 다시 그립니다':'Z를 누르면 이 칸을 다시 그립니다',W/2,H*.6,26*u,YEL,INK,.25)}}
- if(S.mode==='end'&&S.inT>30){const a=Math.min(1,(S.inT-30)/30);curtain(g,.8*a);if(a>=1){const s=S.play/60|0;sfxText(g,'일요일 끝!',W/2,H*.26,86*u,-.05);[`오늘 번 돈 ${won(S.won)}${S.newBest?' · 최고 기록!':''}`,`싸운 시간 ${s/60|0}분 ${s%60}초 · 쓰러뜨린 상대 ${S.ko}명`,`최고 기록 ${won(+store.get('best')||0)}`,'첫 화면에 "끝없는 야근"이 열렸습니다'].forEach((t,i)=>label(g,t,W/2,H*.48+i*40*u,27*u,i&&i<3?WHITE:YEL,null))}}
+ if(S.mode==='end'&&S.inT>30){const a=Math.min(1,(S.inT-30)/30);curtain(g,.8*a);if(a>=1){const s=S.play/60|0;sfxText(g,'일요일 끝!',W/2,H*.26,86*u,-.05);[`오늘 번 돈 ${won(S.won)}${S.newBest?' · 최고 기록!':''}`,`싸운 시간 ${s/60|0}분 ${s%60}초 · 쓰러뜨린 상대 ${S.ko}명`,`최고 기록 ${won(+store.get('best')||0)}`,'다음은 첫 화면의 "끝없는 야근"에 도전!'].forEach((t,i)=>label(g,t,W/2,H*.48+i*40*u,27*u,i&&i<3?WHITE:YEL,null))}}
  if(S.wipe>0){g.fillStyle=PAPER;const k=S.wipe;poly(g,[[0,0],[W*k*1.3,0],[W*(k*1.3-.3),H],[0,H]],PAPER,8)}}
 S.blink=0;
 function tick(){
